@@ -76,6 +76,10 @@
 }
 /* Keep the mark's slot fixed so the time and hover actions don't shift. */
 [data-session-mark=unread] > span { inline-size: .375rem; block-size: .375rem; }
+/* Prevent badges and icons in session title rows from squishing when titles truncate. */
+[data-coding-rail] [class*="_rail_line"] :is(svg, [data-coding-access], [data-session-mark], [class*="_rail_end"]) {
+  flex-shrink: 0;
+}
 [data-coding-rail] { padding-block: 10px 14px; gap: 8px; }
 [data-coding-rail] [data-coding-rail-actions] {
   gap: 2px;

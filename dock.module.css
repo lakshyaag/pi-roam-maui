@@ -87,21 +87,67 @@
 @media (pointer: coarse) {
   [data-main-foot][data-main-foot]:has([data-coding-here-share]) { --maui-share-size: 36px; }
 }
-/* Pill-shaped subagents summary chip above the composer, matching Maui’s surface. */
-[data-main-foot] [data-subagents-bar] [data-subagents-summary] {
-  border-radius: 9999px;
-  padding-inline: 8px 11px;
-  padding-block: 4px;
-  gap: 4px;
+/* Pill-shaped actions bar triggers above the composer (subagents, elevated admin,
+   and private/share) — unified 28px height, uniform 15px icons, Maui raised surface. */
+[data-main-foot] [data-subagents-bar] [data-subagents-summary],
+[data-main-foot] [data-coding-elevated],
+[data-main-foot] [data-coding-here-share]:not(:has([data-coding-here-glyph=share]:only-child)) {
+  block-size: 28px;
+  min-block-size: 28px;
+  border-radius: 9999px !important;
+  padding-inline: 10px;
+  padding-block: 0;
+  gap: 5px;
   font: 500 var(--maui-xs)/var(--maui-xs-line) var(--maui-sans);
+  font-variant-numeric: tabular-nums;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  color: var(--maui-gray11);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+[data-main-foot] :is([data-coding-elevated], [data-coding-here-share]:not(:has([data-coding-here-glyph=share]:only-child))) {
+  & [class*="chip-module_icon__"],
+  & [data-coding-here-glyph] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 15px;
+    block-size: 15px;
+    flex-shrink: 0;
+  }
+  & svg {
+    inline-size: 15px;
+    block-size: 15px;
+    flex-shrink: 0;
+  }
+}
+[data-main-foot] > :has(> [data-coding-here-share]) {
+  gap: 6px;
+  align-items: center;
 }
 @media not (forced-colors: active) {
-  [data-main-foot] [data-subagents-bar] [data-subagents-summary] {
+  [data-main-foot] [data-subagents-bar] [data-subagents-summary],
+  [data-main-foot] [data-coding-elevated],
+  [data-main-foot] [data-coding-here-share]:not(:has([data-coding-here-glyph=share]:only-child)) {
     --chip-fill: var(--maui-bg-element);
     --chip-fill-hover: color-mix(in srgb, var(--maui-gray12) 4%, var(--maui-bg-element));
     --chip-fill-active: color-mix(in srgb, var(--maui-gray12) 8%, var(--maui-bg-element));
     --chip-edge: transparent;
-    box-shadow: var(--maui-shadow-subtle);
+    --button-fill: var(--maui-bg-element);
+    --button-fill-hover: color-mix(in srgb, var(--maui-gray12) 4%, var(--maui-bg-element));
+    --button-fill-active: color-mix(in srgb, var(--maui-gray12) 8%, var(--maui-bg-element));
+    background: var(--maui-bg-element) !important;
+    border-color: transparent !important;
+    box-shadow: var(--maui-shadow-subtle) !important;
+  }
+  [data-main-foot] :is([data-coding-elevated], [data-coding-here-share]:not(:has([data-coding-here-glyph=share]:only-child))):hover {
+    background: var(--chip-fill-hover) !important;
+    color: var(--maui-gray12);
+  }
+  [data-main-foot] :is([data-coding-elevated], [data-coding-here-share]:not(:has([data-coding-here-glyph=share]:only-child))):active {
+    background: var(--chip-fill-active) !important;
+    color: var(--maui-gray12);
   }
   /* Replace the resting 6-dot braille mark with Maui’s AiBot icon; keep the
      animated 3x3 Life mark while any subagent is actively working. */

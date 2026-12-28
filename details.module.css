@@ -1,11 +1,42 @@
-/* Let Pi keep the dock clearance and the scroll button's show/hide behavior. */
-[data-transcript-to-end] {
-  align-self: flex-end;
-  margin-inline-end: var(--semantic-dimension-space-padding-large, 12px);
+/* Sit the scroll-to-end button inside the actions bar row above the composer,
+   aligned to the composer's leading edge and above the dock fade. */
+[data-transcript] :has(> [data-transcript-to-end]) {
+  z-index: 4;
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: calc(
+    var(--semantic-dimension-size-max-width-content-medium) +
+    2 * var(--semantic-dimension-space-padding-xxx-large)
+  );
+  margin-inline: auto;
+  padding-inline: var(--semantic-dimension-space-padding-large, 12px);
+  padding-block-end: var(--semantic-dimension-space-gap-small, 8px);
 }
-/* Restore a raised surface over the text, unlike the quiet toolbar buttons. */
+@container conversation (inline-size > 42rem) {
+  [data-transcript] :has(> [data-transcript-to-end]) {
+    padding-inline: calc(
+      var(--semantic-dimension-space-padding-xxx-large) -
+      (2 * var(--semantic-dimension-space-padding-small) + var(--semantic-dimension-size-icon) / 5)
+    );
+  }
+}
+[data-transcript-to-end] {
+  align-self: flex-start;
+  margin-inline: 0;
+}
+/* When the scroll button is shown alongside a subagents pill, keep them side by side. */
+[data-transcript]:has([data-transcript-to-end][data-shown]) + [data-main-foot] [data-subagents-bar] {
+  padding-inline-start: 34px;
+}
+/* Circular raised surface matching the actions bar height. */
 [data-transcript-to-end] > button[data-icon-button][data-hierarchy=secondary][data-density=default] {
+  inline-size: 28px;
+  block-size: 28px;
+  min-inline-size: 28px;
+  min-block-size: 28px;
+  padding: 0;
   border-radius: 50%;
+  & svg { inline-size: 15px; block-size: 15px; }
   @media not (forced-colors: active) {
     background-color: var(--maui-bg-element);
     color: var(--maui-gray12);
