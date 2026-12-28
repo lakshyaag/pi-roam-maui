@@ -26,6 +26,13 @@
   position: relative;
   z-index: 4;
 }
+/* Keep the drag-and-drop scrim above the entire session pane (fade, actions bar, composer). */
+[data-attach-drop-scrim] {
+  z-index: 50 !important;
+}
+:has(> [data-attach-drop-scrim][data-shown]) [data-main-foot]::before {
+  opacity: 0;
+}
 
 /* A slot containing only portal anchors has no visible content. Otherwise
    the empty row still costs one flex gap and one margin (16px), lifting

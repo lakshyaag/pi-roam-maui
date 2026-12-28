@@ -70,6 +70,10 @@
   }
   & [class*="ticker-module_track__"] {
     position: static;
+    transform: none !important;
+  }
+  & [class*="ticker-module_item__"]:not(:last-child) {
+    display: none;
   }
 }
 [data-maui-summary]:is(:hover,:focus-within) {
