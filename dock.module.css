@@ -112,14 +112,23 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    inline-size: 15px;
-    block-size: 15px;
+    inline-size: 16px;
+    block-size: 16px;
     flex-shrink: 0;
   }
   & svg {
-    inline-size: 15px;
-    block-size: 15px;
+    inline-size: 16px;
+    block-size: 16px;
     flex-shrink: 0;
+  }
+}
+/* Replace Pi Roam's unmasked custom share SVG with Maui's 24x24 UserPlus mask
+   so lock, elevated, and share share identical stroke weight and optical size. */
+@media not (forced-colors: active) {
+  :root[data-tk-maui-icons] [data-coding-here-glyph="share"] > svg {
+    background-color: currentColor;
+    mask: var(--tk-maui-UserPlus) center / contain no-repeat;
+    & > * { visibility: hidden; }
   }
 }
 [data-main-foot] > :has(> [data-coding-here-share]) {
