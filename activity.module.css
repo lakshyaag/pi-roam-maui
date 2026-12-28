@@ -105,10 +105,9 @@ article[data-control-item="pi__control__plugins__apply"][data-status="done"] {
   font-size: var(--maui-font-size-md);
   line-height: var(--maui-line-height-md);
 }
-/* Match the vertical gap between a completed run summary (2px row bottom + 8px answer row top)
-   and the final response when showing the live thinking preview below a working tool call. */
+/* Tight, balanced vertical gap between a working ticker and the live thinking preview. */
 [data-transcript-thought] {
-  margin-block-start: calc(2px + var(--semantic-dimension-space-gap-small, 8px));
+  margin-block-start: 5px;
 }
 
 /* Retain the verb in the accessible name and keep the real command text,
