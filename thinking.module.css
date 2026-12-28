@@ -42,22 +42,40 @@
   [data-working][data-maui-life]::before { transition: none; }
 }
 
-/* Replace consecutive thinking blocks in place with a semibold heading. */
+/* Cross-fade consecutive thinking blocks in place with a semibold heading. */
 [data-transcript-thought][data-maui-thought] [class*="text-reveal-module_root__"] {
   display: none;
+}
+[data-maui-thought-stack] {
+  position: relative;
 }
 [data-maui-thought-body] {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  animation: maui-thought-in 160ms cubic-bezier(.2, .8, 0, 1);
+}
+[data-maui-thought-body][data-maui-thought-layer="entering"] {
+  position: relative;
+  z-index: 1;
+  animation: maui-thought-in 260ms cubic-bezier(.2, .8, 0, 1) both;
+}
+[data-maui-thought-body][data-maui-thought-layer="leaving"] {
+  position: absolute;
+  inset: 0 0 auto 0;
+  pointer-events: none;
+  animation: maui-thought-out 240ms cubic-bezier(.2, .8, 0, 1) forwards;
 }
 [data-maui-thought-heading] {
   font-weight: 550;
 }
 @keyframes maui-thought-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes maui-thought-out {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-3px); }
 }
 @media (prefers-reduced-motion: reduce) {
   [data-maui-thought-body] { animation: none; }
+  [data-maui-thought-body][data-maui-thought-layer="leaving"] { display: none; }
 }

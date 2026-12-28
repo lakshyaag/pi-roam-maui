@@ -156,8 +156,10 @@ function ThoughtSlot({ item }: { item: ThoughtTarget }) {
   const read = hold.kind === "ready" ? hold.held.can.read : undefined;
   const { overlap } = useAction(read);
   const [block, setBlock] = useState<ThoughtBlock | undefined>();
+  const [leaving, setLeaving] = useState<ThoughtBlock | undefined>();
   const pinnedRef = useRef(true);
   const prevKeyRef = useRef<string | undefined>(undefined);
+  const leaveTimerRef = useRef<number | undefined>(undefined);
 
   useEffect(() => {
     if (!read) return;
@@ -170,7 +172,18 @@ function ThoughtSlot({ item }: { item: ThoughtTarget }) {
       frame = undefined;
       if (abort.signal.aborted) return;
       const next = latestThoughtBlock(rawThinking(latestView));
-      setBlock((prev) => (sameBlock(prev, next) ? prev : next));
+      setBlock((prev) => {
+        if (sameBlock(prev, next)) return prev;
+        if (prev && next && prev.key !== next.key) {
+          setLeaving(prev);
+          if (leaveTimerRef.current !== undefined) window.clearTimeout(leaveTimerRef.current);
+          leaveTimerRef.current = window.setTimeout(() => {
+            leaveTimerRef.current = undefined;
+            setLeaving(undefined);
+          }, 280);
+        }
+        return next;
+      });
     };
 
     const schedule = (value: unknown) => {
@@ -196,6 +209,10 @@ function ThoughtSlot({ item }: { item: ThoughtTarget }) {
     return () => {
       abort.abort();
       if (frame !== undefined) cancelAnimationFrame(frame);
+      if (leaveTimerRef.current !== undefined) {
+        window.clearTimeout(leaveTimerRef.current);
+        leaveTimerRef.current = undefined;
+      }
       void watchHandle?.stop();
     };
   }, [read, overlap]);
@@ -234,9 +251,22 @@ function ThoughtSlot({ item }: { item: ThoughtTarget }) {
 
   if (!block || !host.isConnected) return null;
   return createPortal(
-    <div key={block.key} data-maui-thought-body="">
-      {block.heading ? <div data-maui-thought-heading="">{block.heading}</div> : null}
-      {block.body ? <div data-maui-thought-text="">{block.body}</div> : null}
+    <div data-maui-thought-stack="">
+      {leaving ? (
+        <div
+          key={`out:${leaving.key}`}
+          data-maui-thought-body=""
+          data-maui-thought-layer="leaving"
+          aria-hidden="true"
+        >
+          {leaving.heading ? <div data-maui-thought-heading="">{leaving.heading}</div> : null}
+          {leaving.body ? <div data-maui-thought-text="">{leaving.body}</div> : null}
+        </div>
+      ) : null}
+      <div key={block.key} data-maui-thought-body="" data-maui-thought-layer="entering">
+        {block.heading ? <div data-maui-thought-heading="">{block.heading}</div> : null}
+        {block.body ? <div data-maui-thought-text="">{block.body}</div> : null}
+      </div>
     </div>,
     host,
   );
