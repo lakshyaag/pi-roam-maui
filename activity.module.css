@@ -1,7 +1,8 @@
 /* Reorder the native FileCard, including its localized Started description.
    Its title still stretches the press target across the row when Pi supplies
    an opener. Archived/unavailable conversations get no synthetic button. */
-[data-row-key]:has([data-subagent-card]) { padding-block: 2px; }
+[data-row-key]:has([data-subagent-card]),
+[data-row-key]:has([data-control-item="pi__control__plugins__apply"][data-status="done"]) { padding-block: 2px; }
 article[data-subagent-card] {
   --semantic-dimension-size-medium: max(30px, var(--maui-control));
   grid-template-columns: auto minmax(0, 1fr);
@@ -21,6 +22,66 @@ article[data-subagent-card] {
     color: inherit;
   }
   & > button[class*="file-card-module_title__"]:hover { text-decoration: none; }
+  & > [class*="file-card-module_actions__"] { display: none; }
+}
+/* Quiet single-line Plugin changes summary, matching subagent & memory rows. */
+article[data-control-item="pi__control__plugins__apply"][data-status="done"] {
+  --semantic-dimension-size-medium: max(30px, var(--maui-control));
+  display: inline-grid;
+  grid-template-columns: auto auto auto;
+  align-items: center;
+  column-gap: 6px;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  min-block-size: max(30px, var(--maui-control));
+  padding: 0 6px 0 0;
+  border: 0;
+  border-radius: var(--semantic-dimension-radius-small);
+  background: none;
+  box-shadow: none;
+  color: var(--maui-gray11);
+  font: var(--semantic-typography-ui-primary);
+
+  &::after { content: none; }
+  &:is(:hover,:focus-within) { color: var(--maui-gray12); background-image: var(--maui-layer); }
+  & > [class*="file-card-module_icon__"] {
+    grid-column: 1;
+    grid-row: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 16px;
+    block-size: 16px;
+    margin: 0;
+    color: inherit;
+    & > svg {
+      inline-size: 16px;
+      block-size: 16px;
+      @media not (forced-colors: active) {
+        background-color: currentColor;
+        mask: var(--tk-maui-Layers) center / contain no-repeat !important;
+        & > * { visibility: hidden; }
+      }
+    }
+  }
+  & > [class*="file-card-module_title__"] {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    margin: 0;
+    font: inherit;
+    color: inherit;
+    &:hover { text-decoration: none; }
+  }
+  & > [class*="file-card-module_description__"] {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: center;
+    margin: 0;
+    font: inherit;
+    color: var(--maui-gray9);
+    &::before { content: "· "; }
+  }
   & > [class*="file-card-module_actions__"] { display: none; }
 }
 /* The live preview's five-line clamp and scroll mask both use its own lh. */

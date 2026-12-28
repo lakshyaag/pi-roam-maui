@@ -1,7 +1,6 @@
 // Group only consecutive settled activity summaries. Keep Pi's original buttons
 // mounted so every run still opens its own Steps view, with the correct target.
 const activity = '[data-transcript-activity]';
-const apply = ':is([data-transcript-shown="pi__control__plugins__apply"],[data-transcript-call="pi__control__plugins__apply"])[data-status="done"]';
 const scope = '[data-transcript-scroller] [data-selectable]';
 type Run = { row: HTMLElement; line: HTMLElement; steps: number; words: string; time: string };
 function readRun(row: HTMLElement): Run | undefined {
@@ -173,7 +172,6 @@ export function groupRuns() {
     for (const list of document.querySelectorAll(scope)) {
       let batch: Run[] = [];
       for (const row of list.querySelectorAll<HTMLElement>(':scope > [data-row-key]')) {
-        if (row.querySelector(apply)) continue;
         const run = readRun(row);
         if (!run) { batch = []; continue; }
         batch.push(run);
@@ -206,7 +204,7 @@ export function groupRuns() {
         // active → settled boundary or a hidden Apply card affects groups.
         if (r.attributeName === 'data-active') {
           if (!target.matches('[data-transcript-activity]')) continue;
-        } else if (!target.matches('[data-transcript-shown="pi__control__plugins__apply"],[data-transcript-call="pi__control__plugins__apply"]')) continue;
+        } else continue;
       } else {
         if (r.target instanceof Element && r.target.closest('[data-transcript-activity][data-active]')) continue;
         if (![...r.addedNodes,...r.removedNodes].some(n => n instanceof Element &&

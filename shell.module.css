@@ -243,14 +243,6 @@
   display: none;
 }
 
-/* Omit completed Apply cards, not failures, running calls or the Steps history. */
-:is([data-transcript-call],[data-transcript-shown])[data-status="done"]:has([data-control-item="pi__control__plugins__apply"]) {
-  display: none;
-}
-[data-row-key]:has(> :is([data-transcript-call="pi__control__plugins__apply"],[data-transcript-shown="pi__control__plugins__apply"])[data-status="done"]) {
-  display: none;
-}
-
 /* Desktop app feel: no hand/pointer cursor on buttons, links, tabs, or rows. */
 :is(a, button, summary, label, select, [role="button"], [role="tab"], [role="menuitem"], [role="option"], [role="checkbox"], [role="switch"], [role="radio"], [data-icon-button], [data-pane-tab], [data-coding-item] *) {
   cursor: default !important;
