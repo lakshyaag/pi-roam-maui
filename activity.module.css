@@ -14,6 +14,8 @@ article[data-subagent-card] {
 
   &::after {
     content: "";
+    position: static !important;
+    inset: auto !important;
     grid-column: 3;
     grid-row: 1;
     align-self: center;
@@ -59,6 +61,8 @@ article[data-control-item="pi__control__plugins__apply"][data-status="done"] {
   &::before { content: none; }
   &::after {
     content: "";
+    position: static !important;
+    inset: auto !important;
     order: 4;
     display: inline-block;
     inline-size: 14px;

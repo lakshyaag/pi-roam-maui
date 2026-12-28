@@ -63,23 +63,27 @@
   cursor: default;
 }
 /* Quiet hover on summary & step rows: secondary at rest, primary foreground + right chevron on hover, no fill. */
-:is([data-transcript-activity],[data-transcript-step-row]) [class*="ticker-module_line__"]:is(:hover,:focus-within,:active,[data-held],[aria-expanded=true])::before {
-  background-color: transparent !important;
+:is([data-transcript-activity],[data-transcript-step-row]),
+:is([data-transcript-activity],[data-transcript-step-row]) [class*="ticker-module_line__"] {
+  &::before {
+    background-color: transparent !important;
+  }
 }
 :is([data-transcript-activity],[data-transcript-step-row]):not([data-active]) {
   color: var(--maui-gray11);
+  &:is(:hover,:focus-within),
+  & [class*="ticker-module_line__"]:is(:hover,:focus-within) {
+    color: var(--maui-gray12);
+    & [class*="ticker-module_end__"],
+    & [class*="ticker-module_end__"] > svg {
+      color: var(--maui-gray12);
+    }
+  }
+  &,
   & [class*="ticker-module_line__"] {
     inline-size: fit-content;
     max-inline-size: 100%;
     gap: 6px;
-    color: inherit;
-    &:is(:hover,:focus-within) {
-      color: var(--maui-gray12);
-      & [class*="ticker-module_end__"],
-      & [class*="ticker-module_end__"] > svg {
-        color: var(--maui-gray12);
-      }
-    }
   }
   & [class*="ticker-module_viewport__"] {
     flex: 0 1 auto;
