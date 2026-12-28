@@ -8,7 +8,7 @@ import {
 } from "@earendil-works/pi-roam/v1/web/transcript";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Preview, paint, mediaKind } from "./media.tsx";
+import { Preview, paint, mediaKind, rememberLocalMedia } from "./media.tsx";
 
 const maui = plugin("tk.maui");
 const messages = maui.messages({ en: { attachments: "Attachments" } });
@@ -119,6 +119,7 @@ function Tray({ where }: ComposerButtonProps) {
           : null;
       if (!files?.length) return;
       const batch = Array.from(files);
+      for (const f of batch) rememberLocalMedia(f.name, f);
       pending.current = batch;
       setTimeout(() => {
         if (pending.current === batch) pending.current = [];
@@ -200,7 +201,10 @@ function Photo({
   useLayoutEffect(() => {
     if (part.kind !== "upload" || local) return;
     const file = take();
-    if (file && mediaKind(part.label) === "image") setLocal(file);
+    if (file && mediaKind(part.label) === "image") {
+      rememberLocalMedia(part.label, file);
+      setLocal(file);
+    }
   }, [part, local]);
   useLayoutEffect(() => {
     if (!button || !local) return;

@@ -12,6 +12,16 @@ import "./media.module.css";
 const FILE = "pi.files.file";
 const LOOK = `button[data-mention-open="${FILE}"]`;
 const targets = new WeakMap<Chip, Chip>();
+const localBlobs = new Map<string, Blob>();
+
+export function rememberLocalMedia(name: string, blob: Blob) {
+  if (!name || mediaKind(name) !== "image") return;
+  if (localBlobs.size >= 24) {
+    const oldest = localBlobs.keys().next().value;
+    if (oldest !== undefined) localBlobs.delete(oldest);
+  }
+  localBlobs.set(name, blob);
+}
 export function mediaKind(path: string) {
   if (/\.(png|jpe?g|webp|gif|avif)$/i.test(path)) return "image";
   if (/\.(mov|mp4|m4v|webm|ogv)$/i.test(path)) return "video";
@@ -219,6 +229,7 @@ function strip(message: HTMLElement) {
   const items = chips(message);
   const tray = document.createElement("div");
   tray.dataset.mauiAttachments = "sent";
+  const paints: Array<() => void> = [];
   items.forEach((chip, i) => {
     const button = document.createElement("button");
     button.type = "button";
@@ -232,10 +243,13 @@ function strip(message: HTMLElement) {
     button.ariaLabel = "View " + name;
     button.onclick = () => chip.click();
     targets.set(chip, button);
+    const local = localBlobs.get(name);
+    if (local) paints.push(paint(button, local, name));
     tray.append(button);
   });
   items[0]?.closest("p")?.before(tray);
   return () => {
+    for (const stop of paints) stop();
     for (const chip of items) {
       targets.delete(chip);
       delete chip.dataset.mauiAttached;
