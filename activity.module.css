@@ -5,14 +5,27 @@
 [data-row-key]:has([data-control-item="pi__control__plugins__apply"][data-status="done"]) { padding-block: 2px; }
 article[data-subagent-card] {
   --semantic-dimension-size-medium: max(30px, var(--maui-control));
-  grid-template-columns: auto minmax(0, 1fr);
-  column-gap: 4px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: 5px;
   inline-size: fit-content;
   max-inline-size: 100%;
   padding: 0;
   background: none;
 
-  &::after { content: none; }
+  &::after {
+    content: "";
+    grid-column: 3;
+    grid-row: 1;
+    align-self: center;
+    display: inline-block;
+    inline-size: 14px;
+    block-size: 14px;
+    flex-shrink: 0;
+    background-color: currentColor;
+    mask: var(--tk-maui-ChevronRight) center / contain no-repeat;
+    opacity: 0;
+  }
+  &:is(:hover,:focus-within)::after { opacity: 1; }
   & > [class*="file-card-module_icon__"] { display: none; }
   & > [class*="file-card-module_description__"] { grid-column: 1; display: inline-flex; align-items: center; }
   & > :is([class*="file-card-module_description__"], [class*="file-card-module_title__"]) {
@@ -183,7 +196,7 @@ article[data-control-item="pi__control__plugins__apply"][data-status="done"] {
 [data-maui-message] {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   max-inline-size: 100%;
   padding: 0;
   border: 0;
@@ -191,6 +204,17 @@ article[data-control-item="pi__control__plugins__apply"][data-status="done"] {
   overflow-wrap: anywhere;
   text-align: start;
   & > span { flex: none; inline-size: 16px; block-size: 16px; background: var(--maui-agent-mark) center / contain no-repeat; }
+  &::after {
+    content: "";
+    display: inline-block;
+    inline-size: 14px;
+    block-size: 14px;
+    flex-shrink: 0;
+    background-color: currentColor;
+    mask: var(--tk-maui-ChevronRight) center / contain no-repeat;
+    opacity: 0;
+  }
+  &:is(:hover,:focus-within)::after { opacity: 1; }
 }
 
 /* Keep the actual Steps opener. Only flatten its single completed item,
@@ -210,7 +234,27 @@ article[data-control-item="pi__control__plugins__apply"][data-status="done"] {
     &::before, & [class*="ticker-module_end__"] { display: none; }
     & [class*="ticker-module_viewport__"] { mask-image: none; align-self: center; }
     & [class*="ticker-module_track__"] { position: static; }
-    & [data-current] { display: flex; align-items: center; gap: 4px; font: inherit; block-size: auto; }
+    & [data-current] {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font: inherit;
+      block-size: auto;
+      &::after {
+        content: "";
+        display: inline-block;
+        inline-size: 14px;
+        block-size: 14px;
+        flex-shrink: 0;
+        background-color: currentColor;
+        mask: var(--tk-maui-ChevronRight) center / contain no-repeat;
+        opacity: 0;
+      }
+    }
+    &:is(:hover,:focus-within) {
+      color: var(--maui-gray12);
+      & [data-current]::after { opacity: 1; }
+    }
     & [data-current] > svg { margin: 0; inline-size: 16px; block-size: 16px; }
   }
 }

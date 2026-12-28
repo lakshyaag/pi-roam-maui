@@ -31,6 +31,16 @@
   min-block-size: max(30px,var(--maui-control));
   color: var(--maui-gray11);
   font: var(--semantic-typography-ui-primary);
+  &::after {
+    content: "";
+    display: inline-block;
+    inline-size: 14px;
+    block-size: 14px;
+    flex-shrink: 0;
+    background-color: currentColor;
+    mask: var(--tk-maui-ChevronRight) center / contain no-repeat;
+    opacity: 0;
+  }
 }
 [data-maui-summary] > :first-child { flex: 0 1 auto; overflow-wrap: anywhere; }
 [data-maui-times] {
@@ -52,16 +62,24 @@
   font: inherit;
   cursor: default;
 }
-/* Quiet hover on summary & step rows: no hover background fill, just primary text + chevron
-   sitting directly to the right of the summary label. */
+/* Quiet hover on summary & step rows: secondary at rest, primary foreground + right chevron on hover, no fill. */
 :is([data-transcript-activity],[data-transcript-step-row]) [class*="ticker-module_line__"]:is(:hover,:focus-within,:active,[data-held],[aria-expanded=true])::before {
   background-color: transparent !important;
 }
 :is([data-transcript-activity],[data-transcript-step-row]):not([data-active]) {
+  color: var(--maui-gray11);
   & [class*="ticker-module_line__"] {
     inline-size: fit-content;
     max-inline-size: 100%;
     gap: 6px;
+    color: inherit;
+    &:is(:hover,:focus-within) {
+      color: var(--maui-gray12);
+      & [class*="ticker-module_end__"],
+      & [class*="ticker-module_end__"] > svg {
+        color: var(--maui-gray12);
+      }
+    }
   }
   & [class*="ticker-module_viewport__"] {
     flex: 0 1 auto;
@@ -78,6 +96,7 @@
 }
 [data-maui-summary]:is(:hover,:focus-within) {
   color: var(--maui-gray12);
+  &::after { opacity: 1; }
 }
 [data-maui-times] button:is(:hover,:focus-visible) { color: var(--maui-gray12); }
 [data-maui-times] button:focus-visible { outline: 2px solid var(--maui-accent11);outline-offset:-2px; }
