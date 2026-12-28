@@ -1,0 +1,68 @@
+import { watchTooltips } from "./tooltips.ts";
+import { attachments } from "./attachments.tsx";
+import { media } from "./media.tsx";
+import { thoughtPreview } from "./thought-preview.tsx";
+import "./dock.module.css";
+import { groupRuns } from "./runs.ts";
+import "./runs.module.css";
+import { watchThinking } from "./thinking.ts";
+import "./thinking.module.css";
+import { watchQueue } from "./queue.ts";
+import { watchCopyLinkToast } from "./copy-toast.ts";
+import { watchLinkPreview } from "./link-preview.ts";
+import { watchSessionMotion } from "./session-motion.ts";
+import { watchSendMotion } from "./send-motion.ts";
+import { contribute, defineFacet, plugin, untilAborted } from "@earendil-works/pi-roam/v1";
+import { fonts } from "./fonts.ts";
+import "./maui.module.css";
+import "./controls.module.css";
+import "./shell.module.css";
+import "./tabs.module.css";
+import { masks } from "./icons.ts";
+import "./icons.module.css";
+import "./details.module.css";
+import "./surfaces.module.css";
+import "./activity.module.css";
+import { watchActivity } from "./activity.ts";
+
+function installIcons() {
+  const root = document.documentElement.style;
+  for (const [icon, url] of Object.entries(masks)) root.setProperty(`--tk-maui-${icon}`, `url("${url}")`);
+  document.documentElement.dataset.tkMauiIcons = "";
+  return () => {
+    delete document.documentElement.dataset.tkMauiIcons;
+    for (const icon of Object.keys(masks)) root.removeProperty(`--tk-maui-${icon}`);
+  };
+}
+
+const maui = plugin("tk.maui");
+export default defineFacet((host, self) => {
+  media(self);
+  attachments(self);
+  thoughtPreview(self);
+  contribute(host, maui.id("glyphs"), (self) => {
+    self.onLive(async (ctx) => {
+      const stopSessions = watchSessionMotion();
+      const stopLinks = watchLinkPreview();
+      const stopTooltips = watchTooltips();
+      const stopActivity = watchActivity();
+      const remove = installIcons(); const stopQueue = watchQueue(); const stopThinking = watchThinking(); const stopGroups = groupRuns(); const stopSend = watchSendMotion(); const stopToast = watchCopyLinkToast();
+      try { await untilAborted(ctx); } finally { stopTooltips(); stopActivity(); stopLinks(); stopSessions(); stopToast(); stopSend(); stopGroups(); stopThinking(); stopQueue(); remove(); }
+    });
+  });
+  contribute(host, maui.id("fonts"), (self) => {
+    self.onLive(async (ctx) => {
+      const faces = Object.entries(fonts).map(([style, data]) =>
+        new FontFace("Commit Mono", Uint8Array.from(atob(data), c => c.charCodeAt(0)), { style, weight: "400" })
+      );
+      try {
+        await Promise.all(faces.map(face => face.load()));
+        ctx.abortSignal?.throwIfAborted();
+        for (const face of faces) document.fonts.add(face);
+        await untilAborted(ctx);
+      } finally {
+        for (const face of faces) document.fonts.delete(face);
+      }
+    });
+  });
+});

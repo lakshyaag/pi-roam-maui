@@ -1,0 +1,171 @@
+/* Always render the top fade above the composer (whether or not a subagents
+   header is present) and keep the composer above it so its 1px outer
+   box-shadow top border is never clipped. */
+[data-main-foot]::before {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  inset-block-end: calc(100% - var(--maui-dock-fade-inset, 0px));
+  block-size: var(--maui-dock-fade-height, var(--semantic-dimension-space-padding-xxx-large, 40px));
+  inset-inline: calc(-1 * var(--transcript-column-padding, 0px));
+  background-color: var(--semantic-color-background-canvas);
+  mask-image: linear-gradient(transparent, rgb(0 0 0 / 0.2) 45%, rgb(0 0 0 / 0.55) 80%, #000);
+  pointer-events: none;
+}
+[data-main-foot]:has([data-subagents-bar], [data-coding-elevated], [data-coding-here-part])::before {
+  --maui-dock-fade-height: calc(
+    var(--semantic-dimension-size-small) +
+    var(--semantic-dimension-space-gap-small) +
+    var(--semantic-dimension-space-padding-xxx-large, 40px)
+  );
+}
+[data-main-foot] > :has([data-coding-here], [data-subagents-bar])::before {
+  content: none;
+}
+[data-main-foot] > [data-composer] {
+  position: relative;
+  z-index: 4;
+}
+
+/* A slot containing only portal anchors has no visible content. Otherwise
+   the empty row still costs one flex gap and one margin (16px), lifting
+   the footer away from the native Share trigger. Keep real chips intact. */
+[data-main-foot] [data-composer-below]:not(:has(> * > :not([data-tk-quote-anchor],[hidden]))) {
+  display: none;
+}
+
+/* Keep the lone Share trigger beside the footer figures. */
+[data-main-foot]:has([data-composer-footer]:not(:empty)):not(:has([data-composer-below] > * > :not([data-tk-quote-anchor],[hidden]),[data-keyboard-up])):has([data-coding-here-share] [data-coding-here-glyph=share]:only-child) {
+  --maui-share-size: 24px;
+  &:not(:has([data-subagents-bar], [data-coding-elevated])) {
+    --maui-dock-fade-inset: var(--semantic-dimension-space-padding-small);
+    & [data-composer] { padding-block-start: var(--semantic-dimension-space-padding-small); }
+  }
+  & > :has(> [data-coding-here-share]) {
+    display: contents;
+  }
+  & > :has(> [data-coding-here-share]) > :has([data-subagents-bar]) {
+    position: absolute;
+    inset-block-end: calc(100% + var(--semantic-dimension-space-gap-small));
+    inset-inline: 0;
+    z-index: 4;
+    margin-inline-end: 0;
+    pointer-events: none;
+    & [data-subagents-bar] { pointer-events: none; }
+    & [data-subagents-bar] > * { pointer-events: auto; }
+  }
+  & > :has(> [data-coding-here-share]) > [data-coding-elevated] {
+    position: absolute;
+    inset-block-end: calc(100% + var(--semantic-dimension-space-gap-small));
+    inset-inline-end: 0;
+    z-index: 4;
+  }
+  & [data-composer-footer] { padding-inline-end: calc(var(--maui-share-size) + 4px); }
+  & [data-coding-here-share] {
+    position: absolute;
+    z-index: 5;
+    inset-block-end: max(var(--dock-room,16px),calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom,0px)) + var(--semantic-dimension-space-padding-small)));
+    inset-inline-start: auto;
+    inset-inline-end: calc(-6px - 2px * var(--transcript-composer-hang, 0));
+    --chip-fill: transparent;
+    margin: 0;
+    padding: 0;
+    inline-size: var(--maui-share-size);
+    block-size: var(--maui-share-size);
+    justify-content: center;
+    border-radius: var(--semantic-dimension-radius-small);
+    transition: none;
+  }
+  & [data-coding-here-share] [data-coding-here-glyph=share] {
+    inline-size: 14px;
+    block-size: 15px;
+    color: var(--maui-gray11);
+  }
+  & [data-coding-here-share]:hover { --chip-fill: var(--maui-hover); }
+  & [data-coding-here-share]:hover [data-coding-here-glyph=share] { color: var(--maui-gray12); }
+}
+@media (pointer: coarse) {
+  [data-main-foot][data-main-foot]:has([data-coding-here-share]) { --maui-share-size: 36px; }
+}
+/* Pill-shaped subagents summary chip above the composer, matching Maui’s surface. */
+[data-main-foot] [data-subagents-bar] [data-subagents-summary] {
+  border-radius: 9999px;
+  padding-inline: 8px 11px;
+  padding-block: 4px;
+  gap: 4px;
+  font: 500 var(--maui-xs)/var(--maui-xs-line) var(--maui-sans);
+}
+@media not (forced-colors: active) {
+  [data-main-foot] [data-subagents-bar] [data-subagents-summary] {
+    --chip-fill: var(--maui-bg-element);
+    --chip-fill-hover: color-mix(in srgb, var(--maui-gray12) 4%, var(--maui-bg-element));
+    --chip-fill-active: color-mix(in srgb, var(--maui-gray12) 8%, var(--maui-bg-element));
+    --chip-edge: transparent;
+    box-shadow: var(--maui-shadow-subtle);
+  }
+  /* Replace the resting 6-dot braille mark with Maui’s AiBot icon; keep the
+     animated 3x3 Life mark while any subagent is actively working. */
+  :root[data-tk-maui-icons] [data-main-foot] [data-subagents-bar] [data-subagents-summary] [class*="chip-module_icon__"] > span:not([data-working]) {
+    display: block;
+    inline-size: 16px;
+    block-size: 16px;
+    background: var(--maui-gray11);
+    mask: var(--tk-maui-AiBot) center / contain no-repeat;
+  }
+  @media (hover: hover) {
+    :root[data-tk-maui-icons] [data-main-foot] [data-subagents-bar] [data-subagents-summary]:hover [class*="chip-module_icon__"] > span:not([data-working]) {
+      background: var(--maui-gray12);
+    }
+  }
+}
+
+@media not (forced-colors: active) {
+  [class*="notice-module_root__"][data-semantic=negative] {
+    --banner-bg: light-dark(#fff7f7,#201314);
+    --banner-edge: light-dark(#fdbdbe,#72232d);
+    --notice-icon: light-dark(#ce2c31,#ff9592);
+  }
+  [class*="notice-module_root__"][data-semantic=warning] {
+    --banner-bg: light-dark(#fefbe9,#1d180f);
+    --banner-edge: light-dark(#f3d673,#5c3d05);
+    --notice-icon: light-dark(#ab6400,#ffca16);
+  }
+  [class*="notice-module_root__"][data-semantic=information] {
+    --banner-bg: light-dark(#f4faff,#111927);
+    --banner-edge: light-dark(#acd8fc,#104d87);
+    --notice-icon: light-dark(#0d74ce,#70b8ff);
+  }
+  [class*="notice-module_root__"][data-semantic] {
+    --banner-icon: var(--maui-line-height-sm);
+    --banner-pad: 9px;
+    --banner-gap: 6px;
+    background: var(--banner-bg,var(--maui-bg-panel));
+    border: 1px solid var(--banner-edge,var(--maui-outline));
+    border-radius: var(--semantic-dimension-radius-large);
+    color: var(--maui-gray12);
+    font: 400 var(--maui-font-size-sm)/var(--maui-line-height-sm) var(--maui-sans);
+    padding-block: 9px;
+    padding-inline: calc(var(--banner-pad) + var(--banner-icon)) var(--banner-pad);
+    &:has(> [class*="notice-module_close__"]) { padding-inline-end: 38px; }
+    & > [class*="notice-module_icon__"] {
+      width: var(--banner-icon);
+      height: var(--banner-icon);
+      margin-block: 0;
+      margin-inline: calc(-1 * var(--banner-icon)) var(--banner-gap);
+      color: var(--notice-icon);
+    }
+    & > [class*="notice-module_title__"] {
+      margin: 0;
+      padding: 0;
+      font-weight: 500;
+      line-height: var(--maui-line-height-sm);
+    }
+    & [class*="notice-module_detailContent__"] {
+      padding: 1px 0 0 var(--banner-gap);
+      color: var(--maui-gray11);
+      font: 400 var(--maui-font-size-sm)/var(--maui-line-height-sm) var(--maui-sans);
+    }
+    & > [class*="notice-module_close__"] { inset-inline-end: 6px; inset-block-start: 7px; }
+    & > [class*="notice-module_actions__"] { padding: 0; margin-block: 0; }
+  }
+}

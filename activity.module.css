@@ -1,0 +1,138 @@
+/* Reorder the native FileCard, including its localized Started description.
+   Its title still stretches the press target across the row when Pi supplies
+   an opener. Archived/unavailable conversations get no synthetic button. */
+[data-row-key]:has([data-subagent-card]) { padding-block: 2px; }
+article[data-subagent-card] {
+  --semantic-dimension-size-medium: max(30px, var(--maui-control));
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 4px;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  padding: 0;
+  background: none;
+
+  &::after { content: none; }
+  & > [class*="file-card-module_icon__"] { display: none; }
+  & > [class*="file-card-module_description__"] { grid-column: 1; display: inline-flex; align-items: center; }
+  & > :is([class*="file-card-module_description__"], [class*="file-card-module_title__"]) {
+    align-self: center;
+    margin: 0;
+    font: inherit;
+    color: inherit;
+  }
+  & > button[class*="file-card-module_title__"]:hover { text-decoration: none; }
+  & > [class*="file-card-module_actions__"] { display: none; }
+}
+/* The live preview's five-line clamp and scroll mask both use its own lh. */
+[data-transcript-thought],
+[data-transcript-thought-row],
+[class*="ticker-module_root__"]:has(> [data-transcript-thought-row]) + * p,
+[data-transcript-step="thought"] p {
+  font-size: var(--maui-font-size-md);
+  line-height: var(--maui-line-height-md);
+}
+
+/* Retain the verb in the accessible name and keep the real command text,
+   ticker gestures, time, and steps opener. Timeline steps expose status. */
+[data-maui-command] > svg { display: none; }
+:is([data-maui-command], :is([data-transcript-step="bash"], [data-transcript-nested="bash"])[data-status="running"] [class*="_timeline_title"]) {
+  & > span:has(+ code[data-variant="plain"]) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  & > code[data-variant="plain"] {
+    font-family: var(--primitive-font-family-mono);
+    font-feature-settings: "ss05" 1;
+    &::before { content: "$ " / ""; }
+  }
+}
+
+/* Shared identity across launch, agent list, sender and linked TODO. */
+@media not (forced-colors: active) {
+  [data-subagents-row] > button:first-child > span:first-child { align-items: center; }
+  [data-subagents-row] > button:first-child > span:first-child::before,
+  article[data-subagent-card] > [class*="file-card-module_description__"]::after,
+  [data-tk-session-mark] {
+    content: "";
+    display: inline-block;
+    vertical-align: middle;
+    inline-size: 16px;
+    block-size: 16px;
+    flex: none;
+    background: var(--maui-agent-mark) center / contain no-repeat;
+  }
+  [data-subagents-row] > button:first-child > span:first-child::before { margin-inline-end: 4px; }
+  article[data-subagent-card] > [class*="file-card-module_description__"]::after { margin-inline-start: 4px; }
+  [data-tk-session-mark] { inline-size: 12px; block-size: 12px; }
+  [data-coding-chip^="side:pi.subagents.pane/"] > [role=tab]::before {
+    content: "";
+    flex: none;
+    inline-size: 16px;
+    block-size: 16px;
+    background: var(--maui-agent-mark) center / contain no-repeat;
+  }
+  [data-pane-tab^="side:pi.subagents.pane/"] > [role=tab] svg,
+  [data-transcript-sender=subagent] svg {
+    mask: none !important;
+    background: var(--maui-agent-mark) center / contain no-repeat !important;
+    inline-size: 16px;
+    block-size: 16px;
+    & > * { visibility: hidden; }
+  }
+}
+
+[data-row-key]:has(> [data-transcript-user="subagent"] > [data-maui-message]) { padding-block: 2px; }
+[data-transcript-user="subagent"]:has(> [data-maui-message]) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  & > [data-maui-message][aria-expanded=false] ~ * { display: none; }
+}
+/* All three summaries share the same baseline, hit area and quiet hover. */
+:is([data-maui-message], article[data-subagent-card], [data-transcript-step-row^="tk__bettermemory__"][data-status=done]) {
+  min-block-size: max(30px, var(--maui-control));
+  border-radius: var(--semantic-dimension-radius-small);
+  color: var(--maui-gray11);
+  font: var(--semantic-typography-ui-primary);
+  &:is(button,:has(button)):is(:hover,:focus-within) { color: var(--maui-gray12); background-image: var(--maui-layer); }
+  &:focus-visible { outline: 2px solid var(--maui-accent9); outline-offset: 2px; }
+}
+[data-maui-message] {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-inline-size: 100%;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  overflow-wrap: anywhere;
+  text-align: start;
+  & > span { flex: none; inline-size: 16px; block-size: 16px; background: var(--maui-agent-mark) center / contain no-repeat; }
+}
+
+/* Keep the actual Steps opener. Only flatten its single completed item,
+   never hide a warning, error or running status. */
+[data-transcript-step-row^="tk__bettermemory__"] {
+  @media not (forced-colors: active) {
+    & [data-current] > svg {
+      background: currentColor;
+      mask: var(--tk-maui-Brain) center / contain no-repeat !important;
+      & > * { visibility: hidden; }
+    }
+  }
+  &[data-status=done] {
+    justify-self: start;
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    &::before, & [class*="ticker-module_end__"] { display: none; }
+    & [class*="ticker-module_viewport__"] { mask-image: none; align-self: center; }
+    & [class*="ticker-module_track__"] { position: static; }
+    & [data-current] { display: flex; align-items: center; gap: 4px; font: inherit; block-size: auto; }
+    & [data-current] > svg { margin: 0; inline-size: 16px; block-size: 16px; }
+  }
+}

@@ -1,0 +1,81 @@
+/* The native transcript adds 8px above and below each 40px ticker. */
+[data-row-key]:has([data-transcript-activity],[data-transcript-step-row]) {
+  padding-block: 2px;
+}
+@media (pointer: fine) {
+  [data-row-key] :is([data-transcript-activity],[data-transcript-step-row]) {
+    --semantic-dimension-size-large: 30px;
+    --semantic-dimension-size-medium: 28px;
+  }
+  [data-row-key]:has([data-transcript-answer-foot]) { padding-block-end: 2px; }
+  [data-transcript-answer-foot] { animation: none !important; }
+  [data-transcript-answer-foot] > div > * { transition: none !important; }
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-transcript-answer]:not(:hover,:focus-within) [data-transcript-answer-foot],
+  [data-transcript-user]:not(:hover,:focus-within) [data-transcript-actions],
+  :is([data-transcript-activity],[data-transcript-step-row]):not(:hover,:focus-within,[aria-expanded=true]) [class*="ticker-module_end__"],
+  [data-maui-summary]:not(:hover,:focus-within) [data-maui-times] {
+    opacity: 0;
+  }
+}
+[data-maui-run]:not(:has(> [data-maui-summary])),
+[data-maui-run] > :has([data-transcript-activity]),
+[data-maui-run] > [data-transcript-activity] { display: none; }
+[data-maui-summary] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: max(30px,var(--maui-control));
+  color: var(--maui-gray11);
+  font: var(--semantic-typography-ui-primary);
+}
+[data-maui-summary] > :first-child { flex: 1 0 55%; overflow-wrap: anywhere; }
+[data-maui-times] {
+  display: flex;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  font: var(--semantic-typography-ui-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+[data-maui-times] button {
+  flex: none;
+  padding: 0 6px;
+  min-block-size: var(--maui-control);
+  border: none;
+  border-radius: var(--semantic-dimension-radius-small);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: default;
+}
+[data-maui-times] button:is(:hover,:focus-visible) { background-image:var(--maui-layer);color:var(--maui-gray12); }
+[data-maui-times] button:focus-visible { outline: 2px solid var(--maui-accent11);outline-offset:-2px; }
+
+/* Give expanded tool inputs and outputs more room. Leave just enough inset
+   to clear the timeline connector and retain the native copy affordance. */
+[data-transcript-steps]:has([data-step]) { padding-inline: 4px; }
+@media (min-width: 48rem) {
+  :is([data-transcript-step],[data-transcript-nested]) > [class*="_timeline_panel"] > [class*="_timeline_content"] {
+    padding-inline: calc(var(--timeline-pad) + var(--timeline-icon) / 2 + 5px) 0;
+  }
+}
+[data-step-code] [class*="code-snippet-module_content__"] { padding-inline-start: 8px; }
+[data-step-code] [class*="code-snippet-module_root__"]:not(:has([class*="code-snippet-module_actions__"])) [class*="code-snippet-module_content__"] { padding-inline-end: 8px; }
+
+/* Elanor sets a transition only for automatic rolls. Keep its gesture and
+   reduced-motion paths instant, including when it clears the inline style. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-transcript-activity][data-active] [data-maui-rolling],
+  [data-transcript-activity] [class*="ticker-module_track__"][style*="transition: transform"] {
+    transition-property: transform !important;
+    transition-duration: 400ms !important;
+    transition-timing-function: cubic-bezier(.2, .8, 0, 1) !important;
+  }
+}
+
+/* The live mark already communicates progress. Keep the call itself steady. */
+:is([data-transcript-activity], [data-transcript-step-row]) [data-current] {
+  animation: none !important;
+}

@@ -1,0 +1,63 @@
+/* Keep Pi's inline slot and accessible label; paint the grid on a single dot. */
+:root {
+  --pi-life-coral: #e48a7a;
+  --pi-life-blue: #4f8eb3;
+  --pi-life-gold: #eab65d;
+}
+:root[data-color-scheme=dark] {
+  --pi-life-coral: #f08f88;
+  --pi-life-blue: #78b5d4;
+  --pi-life-gold: #f1be58;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-color-scheme]) {
+    --pi-life-coral: #f08f88;
+    --pi-life-blue: #78b5d4;
+    --pi-life-gold: #f1be58;
+  }
+}
+@media not (forced-colors: active) {
+  [data-working][aria-hidden=true][data-maui-life] {
+    background: none !important;
+    animation: none !important;
+    position: relative;
+    /* Maui AI Chat uses 0.65em: 3 cells at 24% with two 14% gaps. */
+    font-size: var(--maui-font-size-md);
+    --life-step: .247em;
+  }
+  [data-working][data-maui-life]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    inline-size: .156em;
+    block-size: .156em;
+    border-radius: 50%;
+    pointer-events: none;
+    box-shadow: var(--life-frame);
+    transition: box-shadow 160ms cubic-bezier(.2,.8,0,1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-working][data-maui-life]::before { transition: none; }
+}
+
+/* Replace consecutive thinking blocks in place with a semibold heading. */
+[data-transcript-thought][data-maui-thought] [class*="text-reveal-module_root__"] {
+  display: none;
+}
+[data-maui-thought-body] {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  animation: maui-thought-in 160ms cubic-bezier(.2, .8, 0, 1);
+}
+[data-maui-thought-heading] {
+  font-weight: 550;
+}
+@keyframes maui-thought-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-maui-thought-body] { animation: none; }
+}

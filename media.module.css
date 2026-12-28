@@ -1,0 +1,166 @@
+[data-maui-attachments] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+  &:not(:has(button:not([hidden]))) {
+    display: none;
+  }
+}
+[data-maui-attachments="sent"] > button,
+[data-maui-photo] > button:first-child {
+  appearance: none;
+  padding: 0;
+  border: 0;
+  width: 11rem;
+  max-width: 100%;
+  height: 6rem;
+  cursor: pointer;
+  border-radius: var(--semantic-dimension-radius-medium, 8px);
+  background: var(--maui-bg-element, Canvas) var(--maui-preview, none) center / contain no-repeat;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--maui-gray12, CanvasText) 10%, transparent);
+  &:is(:hover, :focus-visible) {
+    box-shadow: inset 0 0 0 1px var(--maui-gray8);
+  }
+}
+[data-maui-attachments="draft"] {
+  order: -1;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding: 4px 6px;
+  margin: 0 0 -14px;
+}
+[data-maui-photo] {
+  position: relative;
+  flex: none;
+
+  & > button:first-child {
+    display: block;
+    width: 80px;
+    height: 64px;
+    border-radius: 10px;
+  }
+  & > button:last-child {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    color: var(--maui-gray12);
+    background: var(--maui-bg-element);
+    box-shadow: var(--maui-shadow-subtle);
+    font: 15px/1 var(--maui-sans);
+    cursor: pointer;
+    &:hover {
+      background: var(--maui-gray4);
+    }
+  }
+}
+/* Keep the native file in the editor and in sent messages. Give both phases
+   of a draft upload the very same inline metrics. */
+:is([data-chip-id], button[data-mention-open])[data-maui-attached] {
+  & > :is([data-chip-content], [data-chip-kind]) {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  &::before {
+    content: attr(data-maui-attached);
+    display: inline-block;
+    padding: 0 5px;
+    white-space: nowrap;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--maui-gray12) 9%, var(--maui-bg-element));
+    box-shadow: inset 0 0 0 1px var(--maui-outline);
+    color: var(--maui-gray12);
+    font: 500 12px/18px var(--maui-sans);
+    vertical-align: baseline;
+  }
+}
+[data-maui-attachments] button[data-name] {
+  position: relative;
+  overflow: hidden;
+  color: var(--maui-gray11);
+  &:not([data-maui-preview])::before {
+    content: attr(data-name);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    text-align: center;
+    font: 500 11px/14px var(--maui-sans);
+    margin-inline: 6px;
+  }
+  & video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+  }
+  &[data-maui-preview="video"]::before {
+    content: "▶";
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: #0009;
+    color: white;
+    width: 24px;
+    font: 11px/24px var(--maui-sans);
+  }
+}
+[data-maui-attachments] [data-number]::after {
+  content: attr(data-number);
+  position: absolute;
+  bottom: 4px;
+  left: 4px;
+  background: #0009;
+  color: white;
+  font: 500 10px/15px var(--maui-sans);
+  min-width: 15px;
+  text-align: center;
+  border-radius: 4px;
+  pointer-events: none;
+}
+[data-maui-player] {
+  background: var(--maui-bg-element);
+  border: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  box-shadow: var(--maui-shadow-subtle);
+  &::backdrop {
+    background: #0009;
+  }
+  & video {
+    display: block;
+    max-width: 90vw;
+    max-height: 85vh;
+  }
+  & button {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    cursor: pointer;
+    background: #0009;
+    color: white;
+    border: 0;
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    font-size: 18px;
+  }
+}
