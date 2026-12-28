@@ -26,6 +26,10 @@
   position: relative;
   z-index: 4;
 }
+/* Give the transcript bottom enough padding so the latest streaming row never sits inside the top fade. */
+[data-transcript-scroller] > [data-selectable] {
+  padding-block-end: calc(var(--transcript-dock-overlap, 0px) + var(--semantic-dimension-space-padding-xxx-large, 40px));
+}
 /* Keep the drag-and-drop scrim above the entire session pane (fade, actions bar, composer). */
 [data-attach-drop-scrim] {
   z-index: 50 !important;
