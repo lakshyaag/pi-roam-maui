@@ -1,6 +1,29 @@
 /* Hide the tour chip, not the tour itself or the other new-session prompts. */
 [data-onboarding-show-around] { display: none !important; }
 
+/* Consistent Context-popover open/close animation on all menus, dropdowns, and popovers. */
+:is(
+  [class*="popover-module_popup__"],
+  [class*="menu-module_popup__"],
+  [class*="dropdown-list-module_popup__"],
+  [class*="select-module_popup__"]
+) {
+  transform-origin: var(--transform-origin, center);
+  transition:
+    transform var(--semantic-transition-movement-popup),
+    opacity var(--semantic-transition-fade) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(
+    [class*="popover-module_popup__"],
+    [class*="menu-module_popup__"],
+    [class*="dropdown-list-module_popup__"],
+    [class*="select-module_popup__"]
+  ) {
+    transition: none !important;
+  }
+}
+
 @media not (forced-colors: active) {
   /* Move the transparent border into the padding so the rule can reach
      both edges. Menu.Separator can also be inside Menu.Group. */

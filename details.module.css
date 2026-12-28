@@ -53,15 +53,15 @@
 [data-figure=context] [role=meter] > span > span {
   border-radius: var(--semantic-dimension-radius-full, 999px);
 }
-/* Keep the accessible title and the total, styled as another label/value row.
-   This also covers the cache section inside Context on narrow screens. */
-:is([data-figure-detail=context], [data-figure-detail=cost]) section > header > * {
+/* Keep the accessible title and the total, styled as another label/value row
+   across Context, Cache hit, and Cost popovers. */
+[data-figure-detail] section > header > * {
   margin: 0;
   font: inherit;
   font-variant-numeric: tabular-nums;
   letter-spacing: inherit;
 }
-:is([data-figure-detail=context], [data-figure-detail=cost]) section > header > :not([data-figure-headline]) {
+[data-figure-detail] section > header > :not([data-figure-headline]) {
   color: var(--semantic-color-text-secondary);
 }
 

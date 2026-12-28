@@ -50,7 +50,14 @@
   font: inherit;
   cursor: default;
 }
-[data-maui-times] button:is(:hover,:focus-visible) { background-image:var(--maui-layer);color:var(--maui-gray12); }
+/* Quiet hover on summary & step rows: no hover background fill, just primary text + chevron. */
+:is([data-transcript-activity],[data-transcript-step-row]) [class*="ticker-module_line__"]:is(:hover,:focus-within,:active,[data-held],[aria-expanded=true])::before {
+  background-color: transparent !important;
+}
+[data-maui-summary]:is(:hover,:focus-within) {
+  color: var(--maui-gray12);
+}
+[data-maui-times] button:is(:hover,:focus-visible) { color: var(--maui-gray12); }
 [data-maui-times] button:focus-visible { outline: 2px solid var(--maui-accent11);outline-offset:-2px; }
 
 /* Give expanded tool inputs and outputs more room. Leave just enough inset
