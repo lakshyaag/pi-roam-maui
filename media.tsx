@@ -122,16 +122,30 @@ function Media() {
       }
       setRows([...visible]);
     });
+    const queued = new Map<HTMLElement, () => void>();
     function add(chip: Chip) {
-      const message = chip.closest<HTMLElement>("[data-transcript-user]:not([data-pending])");
+      const message = chip.closest<HTMLElement>("[data-transcript-user]");
       if (!message || tracked.has(message) || !eligible(chip)) return;
       const frame = message.closest<HTMLElement>("[data-coding-session],[data-transcript-session]");
       const session = frame?.dataset.codingSession ?? frame?.dataset.transcriptSession;
       const conversation = message.closest<HTMLElement>("[data-transcript]")?.dataset.transcript;
       const key = message.closest<HTMLElement>("[data-row-key]")?.dataset.rowKey;
       const id = Number(/^e:([1-9]\d*)$/.exec(key ?? "")?.[1]);
-      if (!session || !conversation || !/^[1-9]\d{0,19}$/.test(conversation) || !Number.isSafeInteger(id))
+      if (
+        message.hasAttribute("data-pending") ||
+        !session ||
+        !conversation ||
+        !/^[1-9]\d{0,19}$/.test(conversation) ||
+        !Number.isSafeInteger(id)
+      ) {
+        if (!queued.has(message)) queued.set(message, strip(message));
         return;
+      }
+      const clearQueued = queued.get(message);
+      if (clearQueued) {
+        clearQueued();
+        queued.delete(message);
+      }
       const row = {
         key: ++sequence,
         session: session as SessionId,
@@ -171,7 +185,15 @@ function Media() {
         if (!removed && tracked.size)
           for (const node of record.removedNodes) if (node instanceof Element) removed = true;
       }
-      if (removed) for (const row of tracked.values()) if (!row.message.isConnected) remove(row);
+      if (removed) {
+        for (const row of tracked.values()) if (!row.message.isConnected) remove(row);
+        for (const [msg, clear] of queued) {
+          if (!msg.isConnected) {
+            clear();
+            queued.delete(msg);
+          }
+        }
+      }
     });
     scan(document.body);
     changes.observe(document.body, {
@@ -184,6 +206,8 @@ function Media() {
       view.disconnect();
       visible.clear();
       for (const row of tracked.values()) remove(row);
+      for (const clear of queued.values()) clear();
+      queued.clear();
     };
   }, []);
   return rows.map((row) => <Previews key={row.key} row={row} />);
