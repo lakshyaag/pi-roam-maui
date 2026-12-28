@@ -25,19 +25,13 @@ Or in Pi Roam: **Settings → Plugins → Add plugin** → `git:github.com/tanis
 
 ## Animations
 
-### Thinking & Tool Call Indicator
+### Thinking & Shimmer Indicator
 
-![Thinking and tool call animation](screenshots/thinking-indicator.gif)
+![Thinking and shimmer animation](screenshots/thinking-indicator.gif)
 
 ### Message Send
 
 ![Message send motion](screenshots/send-motion.gif)
-
-## Steps & Grouped Runs
-
-| Light | Dark |
-| --- | --- |
-| ![Steps and runs light](screenshots/steps-and-runs.png) | ![Steps and runs dark](screenshots/steps-and-runs-dark.png) |
 
 ## Details
 
@@ -51,19 +45,11 @@ Or in Pi Roam: **Settings → Plugins → Add plugin** → `git:github.com/tanis
 
 ![Composer and actions bar](screenshots/detail-actions-bar.png)
 
-### Steps Drawer
-
-![Steps drawer](screenshots/detail-steps-drawer.png)
-
 ### Settings & Surfaces
 
 | Light | Dark |
 | --- | --- |
 | ![Settings light](screenshots/settings-light.png) | ![Settings dark](screenshots/settings-dark.png) |
-
-### Modals
-
-![Share modal](screenshots/modal-share-light.png)
 
 ---
 
