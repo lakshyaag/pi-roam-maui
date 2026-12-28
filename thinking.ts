@@ -64,14 +64,48 @@ export function watchThinking() {
     marks.set(node,tick);
     tick();
   }
+  function stripEllipsis(root: Node) {
+    if (root.nodeType === Node.TEXT_NODE) {
+      const parent = root.parentElement;
+      if (parent?.closest('[data-transcript-activity][data-active] [data-current]')) {
+        const v = root.nodeValue;
+        if (v && /(?:\u2026|\.{3})\s*$/.test(v)) {
+          root.nodeValue = v.replace(/(?:\u2026|\.{3})\s*$/, '');
+        }
+      }
+      return;
+    }
+    if (!(root instanceof Element)) return;
+    const targets = root.matches('[data-transcript-activity][data-active] [data-current]')
+      ? [root]
+      : [...root.querySelectorAll('[data-transcript-activity][data-active] [data-current]')];
+    for (const el of targets) {
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      let n: Node | null;
+      while ((n = walker.nextNode())) {
+        const v = n.nodeValue;
+        if (v && /(?:\u2026|\.{3})\s*$/.test(v)) {
+          n.nodeValue = v.replace(/(?:\u2026|\.{3})\s*$/, '');
+        }
+      }
+    }
+  }
   const observer = new MutationObserver(records => {
     let changed = false;
     for (const rec of records) {
+      if (rec.type === 'characterData') {
+        stripEllipsis(rec.target);
+        continue;
+      }
       if (rec.type === 'attributes') {
-        if (rec.target instanceof HTMLElement && rec.target.matches(selector)) add(rec.target);
+        if (rec.target instanceof HTMLElement) {
+          if (rec.target.matches(selector)) add(rec.target);
+          stripEllipsis(rec.target);
+        }
         changed = true;
       }
       for (const node of rec.addedNodes) {
+        stripEllipsis(node);
         if (!(node instanceof HTMLElement)) continue;
         if (node.matches(selector)) { add(node); changed = true; }
         if (node.childElementCount) node.querySelectorAll<HTMLElement>(selector).forEach(n => {add(n); changed = true;});
@@ -81,7 +115,8 @@ export function watchThinking() {
     if (changed) sync();
   });
   document.querySelectorAll<HTMLElement>(selector).forEach(add);
-  observer.observe(document.body,{subtree:true,childList:true,attributeFilter:['data-working']});
+  stripEllipsis(document.body);
+  observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributeFilter:['data-working','data-active','data-current']});
   document.addEventListener('visibilitychange',sync);
   reduced.addEventListener('change',sync);
   sync();

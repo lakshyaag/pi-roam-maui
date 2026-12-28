@@ -127,7 +127,56 @@
   }
 }
 
-/* The live mark already communicates progress. Keep the call itself steady. */
+/* Maui shimmer on active streaming activity labels; solid primary on hover. */
+@keyframes maui-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
 :is([data-transcript-activity], [data-transcript-step-row]) [data-current] {
   animation: none !important;
+}
+:is([data-transcript-activity], [data-transcript-step-row])[data-active] {
+  &:is(:hover,:focus-within),
+  & [class*="ticker-module_line__"]:is(:hover,:focus-within) {
+    color: var(--maui-gray12);
+    & [class*="ticker-module_end__"],
+    & [class*="ticker-module_end__"] > svg {
+      color: var(--maui-gray12);
+    }
+  }
+}
+@media not (forced-colors: active) {
+  :is([data-transcript-activity], [data-transcript-step-row])[data-active] [data-current]:not([data-semantic=negative]) {
+    background-image: linear-gradient(
+      90deg,
+      var(--maui-gray11) 0%,
+      var(--maui-gray11) 36%,
+      var(--maui-gray12) 50%,
+      var(--maui-gray11) 64%,
+      var(--maui-gray11) 100%
+    );
+    background-size: 240% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    animation: maui-shimmer 1.8s linear infinite !important;
+    & > svg { color: var(--maui-gray11); -webkit-text-fill-color: initial; }
+    & > code { color: inherit; -webkit-text-fill-color: inherit; }
+  }
+  :is([data-transcript-activity], [data-transcript-step-row])[data-active]:is(:hover,:focus-within) [data-current]:not([data-semantic=negative]) {
+    background-image: none;
+    color: var(--maui-gray12);
+    -webkit-text-fill-color: currentColor;
+    animation: none !important;
+    & > svg { color: var(--maui-gray12); }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is([data-transcript-activity], [data-transcript-step-row])[data-active] [data-current] {
+    background-image: none !important;
+    color: var(--maui-gray11) !important;
+    -webkit-text-fill-color: currentColor !important;
+    animation: none !important;
+  }
 }
