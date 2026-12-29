@@ -14,13 +14,18 @@ const LOOK = `button[data-mention-open="${FILE}"]`;
 const targets = new WeakMap<Chip, Chip>();
 const localBlobs = new Map<string, Blob>();
 
-export function rememberLocalMedia(name: string, blob: Blob) {
+export function rememberLocalMedia(session: SessionId, name: string, blob: Blob) {
   if (!name || mediaKind(name) !== "image") return;
   if (localBlobs.size >= 24) {
     const oldest = localBlobs.keys().next().value;
     if (oldest !== undefined) localBlobs.delete(oldest);
   }
-  localBlobs.set(name, blob);
+  const key = `${session}/${name}`;
+  localBlobs.set(key, blob);
+  const ref = new WeakRef(blob);
+  window.setTimeout(() => {
+    if (localBlobs.get(key) === ref.deref()) localBlobs.delete(key);
+  }, 120_000);
 }
 export function mediaKind(path: string) {
   if (/\.(png|jpe?g|webp|gif|avif)$/i.test(path)) return "image";
@@ -107,6 +112,7 @@ type Row = {
   session: SessionId;
   conversation: ConversationKey;
   entry: EntryRecord["id"];
+  queued: boolean;
   message: HTMLElement;
   clear: () => void;
 };
@@ -135,20 +141,27 @@ function Media() {
     const queued = new Map<HTMLElement, () => void>();
     function add(chip: Chip) {
       const message = chip.closest<HTMLElement>("[data-transcript-user]");
-      if (!message || tracked.has(message) || !eligible(chip)) return;
+      if (!message || !eligible(chip)) return;
       const frame = message.closest<HTMLElement>("[data-coding-session],[data-transcript-session]");
       const session = frame?.dataset.codingSession ?? frame?.dataset.transcriptSession;
       const conversation = message.closest<HTMLElement>("[data-transcript]")?.dataset.transcript;
       const key = message.closest<HTMLElement>("[data-row-key]")?.dataset.rowKey;
-      const id = Number(/^e:([1-9]\d*)$/.exec(key ?? "")?.[1]);
+      const match = /^(e|q):([1-9]\d*)$/.exec(key ?? "");
+      const id = Number(match?.[2]);
+      const inbox = match?.[1] === "q";
+      const prior = tracked.get(message);
+      if (prior) {
+        if (prior.entry === id && prior.queued === inbox) return;
+        remove(prior);
+      }
       if (
-        message.hasAttribute("data-pending") ||
+        (!inbox && message.hasAttribute("data-pending")) ||
         !session ||
         !conversation ||
         !/^[1-9]\d{0,19}$/.test(conversation) ||
         !Number.isSafeInteger(id)
       ) {
-        if (!queued.has(message)) queued.set(message, strip(message));
+        if (!queued.has(message)) queued.set(message, strip(message, session));
         return;
       }
       const clearQueued = queued.get(message);
@@ -162,13 +175,19 @@ function Media() {
         conversation: conversation as ConversationKey,
         entry: id as EntryRecord["id"],
         message,
-        clear: strip(message),
+        queued: inbox,
+        clear: strip(message, inbox ? session : undefined),
       };
       tracked.set(message, row);
       // Reserve the same box throughout scrolling and decoding. Only observe
       // messages with uploads, never every message in the history window.
       for (const el of chips(message)) el.dataset.mauiPreview = "";
-      view.observe(message);
+      // The inbox is short-lived; don't wait for an intersection callback
+      // before resolving a steering message that may commit on the next turn.
+      if (inbox) {
+        visible.add(row);
+        setRows([...visible]);
+      } else view.observe(message);
     }
     function scan(root: Element) {
       if (root.matches(LOOK)) add(root as Chip);
@@ -192,7 +211,7 @@ function Media() {
           continue;
         }
         for (const node of record.addedNodes) if (node instanceof Element) scan(node);
-        if (!removed && tracked.size)
+        if (!removed && (tracked.size || queued.size))
           for (const node of record.removedNodes) if (node instanceof Element) removed = true;
       }
       if (removed) {
@@ -220,12 +239,12 @@ function Media() {
       queued.clear();
     };
   }, []);
-  return rows.map((row) => <Previews key={row.key} row={row} />);
+  return rows.map((row) => row.queued ? <QueuedPreviews key={row.key} row={row} /> : <Previews key={row.key} row={row} />);
 }
 
 // Keep Pi's mention and viewer intact. Put the visual targets before the
 // paragraph even when an attachment was pasted in the middle of a sentence.
-function strip(message: HTMLElement) {
+function strip(message: HTMLElement, session?: string) {
   const items = chips(message);
   const tray = document.createElement("div");
   tray.dataset.mauiAttachments = "sent";
@@ -243,7 +262,7 @@ function strip(message: HTMLElement) {
     button.ariaLabel = "View " + name;
     button.onclick = () => chip.click();
     targets.set(chip, button);
-    const local = localBlobs.get(name);
+    const local = session && message.dataset.transcriptUser === "own" && localBlobs.get(`${session}/${name}`);
     if (local) paints.push(paint(button, local, name));
     tray.append(button);
   });
@@ -273,6 +292,10 @@ function chips(message: HTMLElement) {
 // pastes of image.png have distinct paths). Never resolve a path from prose.
 function uploads(row: Row, entry?: EntryRecord): Upload[] {
   if (entry?.id !== row.entry || conversationKey(entry.conversationId) !== row.conversation) return [];
+  return mentionUploads(row, entry);
+}
+
+function mentionUploads(row: Row, entry: EntryRecord): Upload[] {
   const mentions = ChatEntry.is(entry) ? entry.data.mentions : inputMentions(entry);
   const files = mentions.filter((m) => m.type === FILE);
   const buttons = [...row.message.querySelectorAll(`[data-mention-type="${FILE}"]`)];
@@ -294,6 +317,21 @@ function uploads(row: Row, entry?: EntryRecord): Upload[] {
       return [];
     return [{ chip, path: subject.path, machine: subject.machine }];
   });
+}
+
+// Queued sends have no committed entry. Follow their own inbox item, including
+// when this tab never saw the native File (picker, reload, or another device).
+const VIEW = ["view"] as const;
+function QueuedPreviews({ row }: { row: Row }) {
+  const { session, conversation } = row;
+  const hold = useHeld(AgentConversation, { session, conversation }, VIEW);
+  if (hold.kind !== "ready" || !hold.held.can.read) return null;
+  const view = hold.held.data.view as { docs?: {
+    "pi.inbox"?: { items?: { id: number; entry?: EntryRecord }[] };
+  } } | undefined;
+  const entry = view?.docs?.["pi.inbox"]?.items?.find(item => item.id === row.entry)?.entry;
+  if (!entry) return null;
+  return mentionUploads(row, entry).map((file, i) => <Preview key={i} session={session} file={file} />);
 }
 
 function Previews({ row }: { row: Row }) {
@@ -398,7 +436,11 @@ export function Preview({ session, file }: { session: SessionId; file: Upload })
       });
       const blob = await boundedImage(response);
       if (!blob || signal.aborted || !target.isConnected) return;
-      clear = paint(target, blob, path.split("/").at(-1) ?? "Video");
+      // A picker can bypass the editor's native change event. Keep the
+      // authorized draft image available through the handoff in that case.
+      if (target.closest('[data-maui-attachments="draft"]') && target.dataset.name)
+        rememberLocalMedia(session, target.dataset.name, blob);
+      clear = paint(target, blob, path.split("/").at(-1) ?? "Image");
     });
     return () => {
       abort.abort();

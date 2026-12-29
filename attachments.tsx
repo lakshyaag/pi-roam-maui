@@ -119,7 +119,7 @@ function Tray({ where }: ComposerButtonProps) {
           : null;
       if (!files?.length) return;
       const batch = Array.from(files);
-      for (const f of batch) rememberLocalMedia(f.name, f);
+      for (const f of batch) rememberLocalMedia(where.workspace as SessionId, f.name, f);
       pending.current = batch;
       setTimeout(() => {
         if (pending.current === batch) pending.current = [];
@@ -128,7 +128,7 @@ function Tray({ where }: ComposerButtonProps) {
     for (const type of ["change", "paste"]) root.addEventListener(type, capture, opts);
     (root.closest("[data-attach-drop]") ?? root).addEventListener("drop", capture, opts);
     return () => controller.abort();
-  }, []);
+  }, [where.workspace]);
   function remove(id: string) {
     let start = 0;
     const value = actions.getValue();
@@ -202,7 +202,7 @@ function Photo({
     if (part.kind !== "upload" || local) return;
     const file = take();
     if (file && mediaKind(part.label) === "image") {
-      rememberLocalMedia(part.label, file);
+      rememberLocalMedia(session, part.label, file);
       setLocal(file);
     }
   }, [part, local]);
