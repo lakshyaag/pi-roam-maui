@@ -156,3 +156,58 @@
     outline: none;
   }
 }
+
+/* Match the iPhone accessory bar: one 16px gutter around the whole composer,
+   including any visible footer. The dock alone owns the bottom safe area. */
+@media (pointer: coarse) and (max-width: 47.999rem) {
+  :root[data-tk-maui-vv-kb] [data-frame]:has([data-main-foot]) {
+    /* Elanor's viewport minimum otherwise wins over the visual viewport. */
+    min-block-size: 0;
+  }
+  [data-coding-app="phone"] {
+    --maui-dock-gap: var(--semantic-dimension-space-padding-x-large, 16px);
+    /* Hosted chats already have the app inset on each side. */
+    & :has(> [data-coding-hosted] [data-main-foot]) {
+      padding-block-end: 0;
+    }
+    & :has(> [data-main-foot]) {
+      padding-left: calc(var(--maui-dock-gap) + var(--safe-area-inset-left, 0px));
+      padding-right: calc(var(--maui-dock-gap) + var(--safe-area-inset-right, 0px));
+    }
+    & [data-coding-hosted] :has(> [data-main-foot]) {
+      padding-inline: 0;
+    }
+    & [data-main-foot] {
+      --dock-room: calc(var(--maui-dock-gap) + var(--safe-area-inset-bottom, 0px));
+      padding-block-end: var(--safe-area-inset-bottom, 0px);
+    }
+    & [data-main-foot]:has([data-keyboard-up]) { padding-block-end: 0; }
+    & [data-main-foot] > [data-composer] {
+      padding-block: var(--maui-dock-gap);
+    }
+    & [data-main-foot] [data-composer-field] {
+      flex-flow: row wrap;
+      align-items: center;
+      gap: 2px;
+      padding: 5px;
+      border-radius: 24px;
+      /* Flatten the controls so Attach precedes the growing editor. */
+      & > :has([data-composer-attach], [data-composer-send], [data-composer-stop]) {
+        display: contents;
+      }
+      & [data-composer-attach] { order: -1; margin: 0; }
+      & > [role="presentation"] {
+        max-block-size: max(3lh, calc(var(--tk-maui-vvh, 100dvh) / 3));
+        flex: 1;
+        min-inline-size: 0;
+        margin: 0;
+      }
+      & [data-message] { padding-block: 6px; }
+      & > [data-maui-attachments="draft"] {
+        order: -2;
+        flex-basis: 100%;
+        margin: 0;
+      }
+    }
+  }
+}

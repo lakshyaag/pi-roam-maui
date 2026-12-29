@@ -59,3 +59,9 @@ Or in Pi Roam: **Settings → Plugins → Add plugin** → `git:github.com/tanis
 
 - Maui theme & icons: MIT (`LICENSE-Maui`)
 - Commit Mono: SIL OFL 1.1 (`OFL.txt`)
+
+## Phone composer
+
+WebKit preview with the keyboard open (usable viewport only).
+
+<img src="screenshots/phone-composer.png" width="402" alt="Single-row phone composer with attachment and send buttons">

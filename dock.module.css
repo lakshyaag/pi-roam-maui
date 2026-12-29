@@ -55,7 +55,7 @@
   --maui-share-size: 24px;
   &:not(:has([data-subagents-bar], [data-coding-elevated])) {
     --maui-dock-fade-inset: var(--semantic-dimension-space-padding-small);
-    & [data-composer] { padding-block-start: var(--semantic-dimension-space-padding-small); }
+    & [data-composer] { padding-block-start: var(--maui-dock-gap, var(--semantic-dimension-space-padding-small)); }
   }
   & > :has(> [data-coding-here-share]) {
     display: contents;
