@@ -5,16 +5,81 @@
 // 2. On iOS Safari standalone PWA (which ignores interactive-widget=resizes-content),
 //    mirror visualViewport height/offset while the software keyboard is open and
 //    the page is not pinch-zoomed, keeping the header and composer visible.
+// 3. In installed mobile PWA (standalone/fullscreen), handle left-edge & near-edge
+//    rightward swipes (0..48px, the zone Pi Roam's built-in drawer swipe leaves
+//    untouched) to open the existing sidebar drawer instead of triggering browser
+//    back-swipe where the OS allows it — without history traps or breaking ordinary
+//    browser navigation, vertical scroll, horizontal scrollers, inputs, or pinch-zoom.
 
 const LIGHT_BAR = "#ffffff";
 const DARK_BAR = "#191919";
 const KEYBOARD_THRESHOLD_PX = 100;
+
+// Left-edge swipe constants (inline-start edge, RTL-aware).
+// 0..EDGE_PREVENT_PX: tight bezel strip where iOS WebKit starts back-swipe; calling
+//   preventDefault() on touchstart suppresses WebKit back-swipe when guards pass.
+// EDGE_PREVENT_PX..EDGE_MAX_PX: near-edge strip (also serves as Android fallback when
+//   the OS reserves the physical edge); never cancels touchstart so taps/vertical
+//   scroll remain 100% native until a deliberate horizontal rightward drag is decided.
+// >= EDGE_MAX_PX (48px): handled natively by Pi Roam's built-in useDrawerSwipe.
+const EDGE_PREVENT_PX = 20;
+const EDGE_MAX_PX = 48;
+const DECIDE_PX = 8;
+const MAX_ANGLE_TAN = Math.tan((35 * Math.PI) / 180);
+const OPEN_DISTANCE_PX = 36;
+const FLING_MIN_DISTANCE_PX = 20;
+const FLING_VELOCITY_PX_MS = 0.35;
+const VELOCITY_WINDOW_MS = 100;
+
+const OWN_DRAG =
+  'input, textarea, select, [contenteditable=""], [contenteditable="true"], [role="slider"]';
+const COMPACT_INTERACTIVE =
+  'button, a, summary, [role="button"], [role="link"], [role="tab"], [role="menuitem"]';
 
 function isDarkMode(): boolean {
   const explicit = document.documentElement.dataset.colorScheme;
   if (explicit === "dark") return true;
   if (explicit === "light") return false;
   return window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
+
+function isStandalonePwa(): boolean {
+  return (
+    window.matchMedia("(display-mode: standalone)").matches ||
+    window.matchMedia("(display-mode: fullscreen)").matches ||
+    (navigator as Navigator & { standalone?: boolean }).standalone === true
+  );
+}
+
+function hasTouchActionNone(target: Element, root: Element): boolean {
+  for (let el: Element | null = target; el !== null; el = el.parentElement) {
+    if (getComputedStyle(el).touchAction === "none") return true;
+    if (el === root) break;
+  }
+  return false;
+}
+
+function scrollerCanScrollTowardStart(target: Element, root: Element): boolean {
+  for (let el: Element | null = target; el !== null && el !== root; el = el.parentElement) {
+    const room = el.scrollWidth - el.clientWidth;
+    if (room < 1) continue;
+    const overflowX = getComputedStyle(el).overflowX;
+    if (overflowX !== "auto" && overflowX !== "scroll") continue;
+    if (Math.abs(el.scrollLeft) > 0.5) return true;
+  }
+  return false;
+}
+
+function triggerOpenDrawer(main: HTMLElement): boolean {
+  if (document.querySelector("[data-coding-drawer]")) return false;
+  const openBtn = document.querySelector<HTMLButtonElement>("[data-coding-rail-open]");
+  if (!openBtn) return false;
+  const focused = document.activeElement;
+  if (focused instanceof HTMLElement && main.contains(focused)) {
+    focused.blur();
+  }
+  openBtn.click();
+  return true;
 }
 
 export function watchPwa(): () => void {
@@ -119,11 +184,202 @@ export function watchPwa(): () => void {
     coarseMedia.addEventListener("change", scheduleKeyboardUpdate, { signal });
   }
 
+  // --- 3. Installed mobile PWA left-edge swipe right to open sidebar ---
+  const standaloneMedia = window.matchMedia("(display-mode: standalone)");
+  const fullscreenMedia = window.matchMedia("(display-mode: fullscreen)");
+
+  function syncStandaloneAttr() {
+    if (isStandalonePwa()) {
+      document.documentElement.dataset.tkMauiStandalone = "";
+    } else {
+      delete document.documentElement.dataset.tkMauiStandalone;
+    }
+  }
+  syncStandaloneAttr();
+  standaloneMedia.addEventListener("change", syncStandaloneAttr, { signal });
+  fullscreenMedia.addEventListener("change", syncStandaloneAttr, { signal });
+
+  type EdgeSwipeState = {
+    id: number;
+    startX: number;
+    startY: number;
+    sign: 1 | -1;
+    main: HTMLElement;
+    target: Element;
+    locked: boolean;
+    samples: { at: number; t: number }[];
+  };
+
+  let edgeSwipe: EdgeSwipeState | null = null;
+
+  function clearEdgeSwipe() {
+    edgeSwipe = null;
+  }
+
+  function onTouchStart(event: TouchEvent) {
+    if (event.touches.length !== 1) {
+      clearEdgeSwipe();
+      return;
+    }
+    if (!isStandalonePwa() || !coarseMedia.matches) return;
+    if ((window.visualViewport?.scale ?? 1) > 1.01) return;
+
+    const touch = event.changedTouches[0];
+    if (!touch || !(event.target instanceof Element)) return;
+
+    const app = document.querySelector<HTMLElement>('[data-coding-app="phone"]');
+    if (!app) return;
+    const main = app.querySelector<HTMLElement>("main");
+    if (!main || !main.contains(event.target)) return;
+
+    // Never interfere while the drawer or another modal/dialog is already open.
+    if (document.querySelector("[data-coding-drawer]")) return;
+    if (document.querySelector('[role="dialog"]:not([data-coding-drawer-kept])')) return;
+    if (!document.querySelector("[data-coding-rail-open]")) return;
+
+    // Respect text inputs/sliders, canvas/touch-action:none, active text selection,
+    // and horizontal scrollers that can still scroll toward the start edge.
+    if (event.target.closest(OWN_DRAG)) return;
+    if (hasTouchActionNone(event.target, main)) return;
+    if (document.getSelection()?.isCollapsed === false) return;
+
+    const rtl = getComputedStyle(main).direction === "rtl";
+    const sign: 1 | -1 = rtl ? -1 : 1;
+    const fromEdge = sign === 1 ? touch.clientX : window.innerWidth - touch.clientX;
+    if (fromEdge < 0 || fromEdge >= EDGE_MAX_PX) return;
+
+    if (scrollerCanScrollTowardStart(event.target, main)) return;
+
+    // In the tight bezel edge strip, suppress iOS WebKit back-swipe navigation,
+    // while leaving compact interactive controls (e.g. composer Attach button) tappable.
+    const interactive = event.target.closest(COMPACT_INTERACTIVE);
+    const isCompactControl =
+      interactive !== null &&
+      (interactive.closest("[data-main-foot]") !== null ||
+        interactive.getBoundingClientRect().width < 120);
+    if (fromEdge <= EDGE_PREVENT_PX && !isCompactControl && event.cancelable) {
+      event.preventDefault();
+    }
+
+    edgeSwipe = {
+      id: touch.identifier,
+      startX: touch.clientX,
+      startY: touch.clientY,
+      sign,
+      main,
+      target: event.target,
+      locked: false,
+      samples: [{ at: touch.clientX, t: event.timeStamp }],
+    };
+  }
+
+  function onTouchMove(event: TouchEvent) {
+    if (!edgeSwipe) return;
+    if (event.touches.length > 1 || (window.visualViewport?.scale ?? 1) > 1.01) {
+      clearEdgeSwipe();
+      return;
+    }
+
+    let touch: Touch | undefined;
+    for (let i = 0; i < event.changedTouches.length; i++) {
+      const candidate = event.changedTouches[i];
+      if (candidate && candidate.identifier === edgeSwipe.id) {
+        touch = candidate;
+        break;
+      }
+    }
+    if (!touch) return;
+
+    const dx = touch.clientX - edgeSwipe.startX;
+    const dy = touch.clientY - edgeSwipe.startY;
+    const along = dx * edgeSwipe.sign;
+
+    if (!edgeSwipe.locked) {
+      if (Math.hypot(dx, dy) < DECIDE_PX) return;
+      if (along <= 0 || Math.abs(dy) > Math.abs(dx) * MAX_ANGLE_TAN) {
+        clearEdgeSwipe();
+        return;
+      }
+      if (
+        document.getSelection()?.isCollapsed === false ||
+        scrollerCanScrollTowardStart(edgeSwipe.target, edgeSwipe.main)
+      ) {
+        clearEdgeSwipe();
+        return;
+      }
+      edgeSwipe.locked = true;
+    }
+
+    if (event.cancelable) event.preventDefault();
+    event.stopPropagation();
+
+    edgeSwipe.samples.push({ at: touch.clientX, t: event.timeStamp });
+    while (
+      edgeSwipe.samples.length > 2 &&
+      event.timeStamp - edgeSwipe.samples[0]!.t > VELOCITY_WINDOW_MS
+    ) {
+      edgeSwipe.samples.shift();
+    }
+
+    if (along >= OPEN_DISTANCE_PX) {
+      const main = edgeSwipe.main;
+      clearEdgeSwipe();
+      triggerOpenDrawer(main);
+    }
+  }
+
+  function onTouchEnd(event: TouchEvent) {
+    if (!edgeSwipe) return;
+    let touch: Touch | undefined;
+    for (let i = 0; i < event.changedTouches.length; i++) {
+      const candidate = event.changedTouches[i];
+      if (candidate && candidate.identifier === edgeSwipe.id) {
+        touch = candidate;
+        break;
+      }
+    }
+    if (!touch) return;
+
+    const state = edgeSwipe;
+    clearEdgeSwipe();
+
+    if (event.type === "touchcancel" || !state.locked) return;
+
+    const along = (touch.clientX - state.startX) * state.sign;
+    if (along < FLING_MIN_DISTANCE_PX) return;
+
+    const recent = state.samples.filter((s) => event.timeStamp - s.t <= VELOCITY_WINDOW_MS);
+    const first = recent[0];
+    const last = recent[recent.length - 1];
+    const velocity =
+      first && last && last.t > first.t
+        ? ((last.at - first.at) * state.sign) / (last.t - first.t)
+        : 0;
+
+    if (along >= OPEN_DISTANCE_PX || velocity >= FLING_VELOCITY_PX_MS) {
+      triggerOpenDrawer(state.main);
+    }
+  }
+
+  window.addEventListener("touchstart", onTouchStart, { capture: true, passive: false, signal });
+  window.addEventListener("touchmove", onTouchMove, { capture: true, passive: false, signal });
+  window.addEventListener("touchend", onTouchEnd, { capture: true, passive: true, signal });
+  window.addEventListener("touchcancel", onTouchEnd, { capture: true, passive: true, signal });
+  document.addEventListener(
+    "visibilitychange",
+    () => {
+      if (document.visibilityState === "hidden") clearEdgeSwipe();
+    },
+    { signal },
+  );
+
   return () => {
     controller.abort();
     rootObserver.disconnect();
     if (raf) cancelAnimationFrame(raf);
+    clearEdgeSwipe();
     clearKeyboardViewport();
+    delete document.documentElement.dataset.tkMauiStandalone;
     themeMeta.remove();
     addedStatusBarMeta?.remove();
   };

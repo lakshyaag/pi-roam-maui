@@ -121,7 +121,7 @@
     min-block-size: var(--maui-composer-button);
     border-radius: 9999px;
     &::before { border-radius: 9999px; }
-    & > svg { inline-size: 16px; block-size: 16px; }
+    & > svg { inline-size: var(--maui-composer-icon, 16px); block-size: var(--maui-composer-icon, 16px); }
   }
   [data-composer-field] [data-icon-button][data-composer-attach] {
     background-color: color-mix(in srgb, var(--maui-gray12) 7%, transparent);
@@ -163,9 +163,9 @@
     &::after {
       content: "";
       position: absolute;
-      inline-size: 9px;
-      block-size: 9px;
-      border-radius: 2px;
+      inline-size: var(--maui-composer-stop-mark, 9px);
+      block-size: var(--maui-composer-stop-mark, 9px);
+      border-radius: var(--maui-composer-stop-radius, 2px);
       background-color: currentColor;
       pointer-events: none;
     }

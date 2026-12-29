@@ -116,6 +116,11 @@
     & [data-coding-here-share] {
       inset-inline-end: 0;
     }
+    & [data-coding-here-share] [data-coding-here-glyph=share],
+    & [data-coding-here-share] [data-coding-here-glyph=share] > svg {
+      inline-size: 20px;
+      block-size: 20px;
+    }
     & [data-composer-footer] {
       padding-inline-end: calc(var(--maui-share-size) + 4px);
     }

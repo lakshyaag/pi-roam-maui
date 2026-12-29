@@ -57,13 +57,33 @@
   }
 }
 
+/* Installed mobile PWA: suppress browser horizontal overscroll back/forward navigation
+   while keeping vertical scrolling, pinch-zoom, and child horizontal scrollers intact. */
+@media (display-mode: standalone) and (pointer: coarse) and (max-width: 47.999rem),
+       (display-mode: fullscreen) and (pointer: coarse) and (max-width: 47.999rem) {
+  html,
+  body {
+    overscroll-behavior-x: none;
+  }
+}
+@media (pointer: coarse) and (max-width: 47.999rem) {
+  :root[data-tk-maui-standalone],
+  :root[data-tk-maui-standalone] body {
+    overscroll-behavior-x: none;
+  }
+}
+
 /* Touch devices (iPhone & Android): native tap feel, comfortable touch targets,
-   keyboard-up composer efficiency, and clean sheet/drawer focus presentation. */
+   proportional icons, keyboard-up composer efficiency, and clean sheet/drawer focus presentation. */
 @media (pointer: coarse) {
-  /* Bump composer Attach/Send/Stop buttons from 24px to comfortable 36px touch targets. */
+  /* Bump composer Attach/Send/Stop buttons from 24px to comfortable 36px touch targets,
+     scaling their glyphs proportionally so they match the enlarged controls. */
   :root:root {
     --maui-composer-button: 36px;
     --maui-composer-inset: 8px;
+    --maui-composer-icon: 22px;
+    --maui-composer-stop-mark: 13px;
+    --maui-composer-stop-radius: 3px;
   }
 
   /* Eliminate iOS/Android tap highlight flash and double-tap zoom delay on controls,
@@ -73,13 +93,28 @@
     touch-action: manipulation;
   }
 
-  /* Comfortable touch targets in mobile drawer footer (Home, Archived, Inbox, Things, Settings). */
+  /* Scale header drawer toggle icon proportionally inside its 48px mobile hit box. */
+  [data-frame] > header[data-title-bar] [data-coding-rail-open] > svg {
+    inline-size: 23px;
+    block-size: 23px;
+  }
+
+  /* Comfortable touch targets and proportional icons in mobile drawer footer
+     (Home, Archived, Inbox, Things, Settings). */
   [data-coding-rail-foot] :is(a, button) {
     min-inline-size: 36px;
     min-block-size: 36px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+  }
+  [data-coding-rail-foot] :is(a, button) svg {
+    inline-size: 22px;
+    block-size: 22px;
+  }
+  [data-coding-rail-foot] [data-coding-pi-mark] > svg {
+    inline-size: 20px;
+    block-size: 20px;
   }
 
   /* Comfortable touch targets in composer footer (Model picker, Location, Context, Share),
@@ -93,6 +128,10 @@
     min-block-size: 36px;
     display: inline-flex;
     align-items: center;
+  }
+  [data-composer-footer] [data-providers-model-trigger] svg {
+    inline-size: 15px;
+    block-size: 15px;
   }
   [data-composer-footer] [data-sessions-location] {
     min-inline-size: 36px;
