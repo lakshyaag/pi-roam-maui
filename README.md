@@ -65,3 +65,9 @@ Or in Pi Roam: **Settings → Plugins → Add plugin** → `git:github.com/tanis
 Installed phone layout in WebKit (simulated keyboard viewport). Messages and the wrapped draft share 16px gutters.
 
 <img src="screenshots/phone-composer.png" width="402" alt="Left-aligned phone draft with attachment and send buttons at bottom right">
+
+## Composer actions
+
+Plugin authors can add `data-maui-dock-action` to an Elanor chip inside the transcript dock to share the built-in action sizing, icon spacing, and interaction states. This example shows a decision from the optional Coordinator plugin with fictional data.
+
+<img src="screenshots/phone-decision.png" width="390" alt="Phone decision with a dock toggle, two web links, and wrapping reply choices">

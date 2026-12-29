@@ -132,9 +132,10 @@
   }
 }
 /* Pill-shaped actions bar triggers above the composer (subagents, elevated admin,
-   and private/share) — unified 28px height, uniform 15px icons, Maui raised surface. */
+   private/share, and plugin controls opting in with data-maui-dock-action)
+   — unified 28px height, uniform 16px icons, Maui raised surface. */
 [data-main-foot] [data-subagents-bar] [data-subagents-summary],
-[data-main-foot] [data-coding-elevated],
+[data-main-foot] :is([data-coding-elevated], [data-maui-dock-action]),
 [data-main-foot] [data-coding-here-share]:not(:has([data-coding-here-glyph=share]:only-child)) {
   block-size: 28px;
   min-block-size: 28px;
@@ -150,7 +151,7 @@
   color: var(--maui-gray11);
   transition: background-color 120ms ease, color 120ms ease;
 }
-[data-main-foot] :is([data-coding-elevated], [data-coding-here-share]:not(:has([data-coding-here-glyph=share]:only-child))) {
+[data-main-foot] :is([data-coding-elevated], [data-maui-dock-action], [data-coding-here-share]:not(:has([data-coding-here-glyph=share]:only-child))) {
   & [class*="chip-module_icon__"],
   & [data-coding-here-glyph] {
     display: inline-flex;
@@ -181,7 +182,7 @@
 }
 @media not (forced-colors: active) {
   [data-main-foot] [data-subagents-bar] [data-subagents-summary],
-  [data-main-foot] [data-coding-elevated],
+  [data-main-foot] :is([data-coding-elevated], [data-maui-dock-action]),
   [data-main-foot] [data-coding-here-share]:not(:has([data-coding-here-glyph=share]:only-child)) {
     --chip-fill: var(--maui-bg-element);
     --chip-fill-hover: color-mix(in srgb, var(--maui-gray12) 4%, var(--maui-bg-element));
@@ -194,11 +195,11 @@
     border-color: transparent !important;
     box-shadow: var(--maui-shadow-subtle) !important;
   }
-  [data-main-foot] :is([data-coding-elevated], [data-coding-here-share]:not(:has([data-coding-here-glyph=share]:only-child))):hover {
+  [data-main-foot] :is([data-coding-elevated], [data-maui-dock-action], [data-coding-here-share]:not(:has([data-coding-here-glyph=share]:only-child))):hover {
     background: var(--chip-fill-hover) !important;
     color: var(--maui-gray12);
   }
-  [data-main-foot] :is([data-coding-elevated], [data-coding-here-share]:not(:has([data-coding-here-glyph=share]:only-child))):active {
+  [data-main-foot] :is([data-coding-elevated], [data-maui-dock-action], [data-coding-here-share]:not(:has([data-coding-here-glyph=share]:only-child))):active {
     background: var(--chip-fill-active) !important;
     color: var(--maui-gray12);
   }
