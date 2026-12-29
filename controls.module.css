@@ -89,7 +89,7 @@
   :is([class*="dropdown-trigger-module_label"],[class*="button-module_label"],[class*="dropdown-trigger-module_icon"]) { color: inherit; }
   /* Primary actions get Maui's accent gradient, not another quiet target. */
   [class*="button-module_root"][data-hierarchy=primary][data-semantic=neutral]:not([class*="icon-button"],:disabled,[data-disabled]) {
-    color: white;
+    color: var(--maui-color-on-accent);
     background-color: var(--maui-accent9);
     background-image: var(--maui-primary);
     box-shadow: inset 0 .5px #ffffff26, 0 1px 2px var(--semantic-color-focus-halo), 0 3px 8px -3px var(--maui-accent9);
@@ -144,13 +144,13 @@
     color: var(--maui-gray9);
   }
   [data-composer-field] [data-icon-button][data-composer-send]:not(:disabled,[data-disabled]) {
-    color: white;
+    color: var(--maui-color-on-accent);
     background-color: var(--maui-accent9);
     background-image: var(--maui-primary);
     box-shadow: inset 0 .5px #ffffff26, 0 1px 2px var(--semantic-color-focus-halo);
     @media (hover: hover) {
       &:hover {
-        color: white;
+        color: var(--maui-color-on-accent);
         background-image: linear-gradient(#ffffff1f, transparent), var(--maui-primary);
       }
     }
