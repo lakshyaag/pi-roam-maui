@@ -1,0 +1,119 @@
+/* Mobile PWA polish for iPhone standalone and Android.
+   Preserves desktop layout, native gestures, pinch-zoom, text selection, and accessibility. */
+
+/* Populate safe-area custom properties from env() in browser/PWA standalone mode.
+   Native host bridges set these inline on <html>, which naturally takes precedence. */
+:root {
+  --safe-area-inset-top: env(safe-area-inset-top, 0px);
+  --safe-area-inset-right: env(safe-area-inset-right, 0px);
+  --safe-area-inset-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-inset-left: env(safe-area-inset-left, 0px);
+}
+
+/* Standalone phone title bar: respect top notch/Dynamic Island and landscape side cutouts. */
+[data-frame] > header[data-standalone-phone-bar] {
+  block-size: auto;
+  min-block-size: calc(52px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px)));
+  padding-block-start: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  padding-inline-start: max(var(--bar-padding, 6px), var(--safe-area-inset-left, env(safe-area-inset-left, 0px)));
+  padding-inline-end: max(var(--bar-padding, 6px), var(--safe-area-inset-right, env(safe-area-inset-right, 0px)));
+  box-sizing: border-box;
+}
+
+/* iOS Safari overlay keyboard containment (only active when visualViewport shrinks
+   without resizing 100dvh and page is not pinch-zoomed). */
+:root[data-tk-maui-vv-kb] [data-frame] {
+  block-size: var(--tk-maui-vvh, 100dvh);
+  transform: translateY(var(--tk-maui-vvt, 0px));
+}
+
+/* Phone viewport (< 48rem): prevent accidental horizontal page scroll while preserving
+   sticky positioning, native vertical scroll, and child code/table horizontal scrollers. */
+@media (max-width: 47.999rem) {
+  [data-coding-app="phone"] {
+    max-inline-size: 100%;
+    overflow-x: clip;
+  }
+
+  [data-transcript-scroller] {
+    overflow-x: clip;
+    overscroll-behavior-y: contain;
+  }
+
+  /* Landscape side safe areas for phone pane tabs and transcript column. */
+  [data-pane-tabs] {
+    padding-inline-start: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+    padding-inline-end: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
+    scrollbar-width: none;
+  }
+  [data-pane-tabs]::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Wrap long unbreakable URLs and inline code in prose so they never widen the chat column. */
+  [class*="markdown-module_root"] :is(a, :not(pre) > code) {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+}
+
+/* Touch devices (iPhone & Android): native tap feel, comfortable touch targets,
+   keyboard-up composer efficiency, and clean sheet/drawer focus presentation. */
+@media (pointer: coarse) {
+  /* Bump composer Attach/Send/Stop buttons from 24px to comfortable 36px touch targets. */
+  :root:root {
+    --maui-composer-button: 36px;
+    --maui-composer-inset: 8px;
+  }
+
+  /* Eliminate iOS/Android tap highlight flash and double-tap zoom delay on controls,
+     while keeping pinch-zoom intact on the document and transcript. */
+  :is(button, a, summary, [role="button"], [role="tab"], [role="menuitem"], [role="option"]) {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  /* Comfortable touch targets in mobile drawer footer (Home, Archived, Inbox, Things, Settings). */
+  [data-coding-rail-foot] :is(a, button) {
+    min-inline-size: 36px;
+    min-block-size: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Comfortable touch targets in composer footer (Model picker, Location, Context, Share),
+     keeping figures ($0.00) and icons optically aligned on one center line. */
+  [data-composer-footer],
+  [data-composer-footer] > *,
+  [data-composer-footer] :has(> [data-figure]) {
+    align-items: center !important;
+  }
+  [data-composer-footer] :is(button, a) {
+    min-block-size: 36px;
+    display: inline-flex;
+    align-items: center;
+  }
+  [data-composer-footer] [data-sessions-location] {
+    min-inline-size: 36px;
+    min-block-size: 36px;
+    justify-content: center;
+  }
+
+  /* Easier tap target for truncated message "Show more" / "Show less" toggle. */
+  [data-transcript-user] button:not([data-icon-button]) {
+    min-block-size: 32px;
+    padding-block: 4px;
+  }
+
+  /* Tighter composer spacing while the on-screen keyboard is up so more chat stays visible. */
+  [data-composer][data-keyboard-up]:has([data-composer-field]:focus-within) [data-composer-field] {
+    row-gap: 10px;
+  }
+
+  /* Avoid jarring full-viewport focus border around mobile drawers/sheets opened by tap.
+     Interactive controls inside keep full :focus-visible rings. */
+  :is([role="dialog"], [data-coding-sidebar]):focus:not(:focus-visible) {
+    outline: none;
+  }
+}

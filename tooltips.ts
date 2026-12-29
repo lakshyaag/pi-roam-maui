@@ -37,8 +37,17 @@ export function watchTooltips() {
     tip.style.left = `${Math.max(8, Math.min(x, innerWidth - tip.offsetWidth - 8))}px`;
     tip.style.top = `${y >= 8 ? y : Math.min(box.bottom + 6, innerHeight - tip.offsetHeight - 8)}px`;
   }
+  const touchOnlyMedia = window.matchMedia("(hover: none) and (pointer: coarse)");
+  let lastInputWasKeyboard = false;
+  function markKeyboard(event: KeyboardEvent) {
+    if (event.key === "Tab" || event.key.startsWith("Arrow")) lastInputWasKeyboard = true;
+  }
+  function markPointer() {
+    lastInputWasKeyboard = false;
+  }
   function enter(event: Event) {
     if (event instanceof PointerEvent && (event.buttons || event.pointerType === "touch")) return;
+    if (event.type === "focusin" && touchOnlyMedia.matches && !lastInputWasKeyboard) return;
     const el =
       event.target instanceof Element
         ? event.target.closest<HTMLElement>("[data-maui-tip],[data-maui-original-title]")
@@ -84,6 +93,8 @@ export function watchTooltips() {
     subtree: true,
     attributeFilter: ["title", "data-maui-tip"],
   });
+  document.addEventListener("keydown", markKeyboard, options);
+  document.addEventListener("pointerdown", markPointer, options);
   document.addEventListener("pointerover", enter, options);
   document.addEventListener("pointerout", leave, options);
   document.addEventListener("focusin", enter, options);

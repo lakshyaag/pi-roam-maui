@@ -103,6 +103,29 @@
 @media (pointer: coarse) {
   [data-main-foot][data-main-foot]:has([data-coding-here-share]) { --maui-share-size: 36px; }
 }
+/* Keep the lone Share trigger inside the dock bounds on phones/touch viewports so
+   the composer dock never overflows horizontally, and hide it with the footer while
+   the on-screen keyboard is up. */
+@media (max-width: 47.999rem), (pointer: coarse) {
+  [data-main-foot] [data-composer-footer] {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+  [data-main-foot]:has([data-composer-footer]:not(:empty)):not(:has([data-composer-below] > * > :not([data-tk-quote-anchor],[hidden]),[data-keyboard-up])):has([data-coding-here-share] [data-coding-here-glyph=share]:only-child) {
+    --maui-share-size: 36px;
+    & [data-coding-here-share] {
+      inset-inline-end: 0;
+    }
+    & [data-composer-footer] {
+      padding-inline-end: calc(var(--maui-share-size) + 4px);
+    }
+  }
+}
+@media (pointer: coarse) and (not (any-pointer: fine)) {
+  [data-main-foot]:has([data-composer][data-keyboard-up] [data-composer-field]:focus-within) [data-coding-here-share]:has([data-coding-here-glyph=share]:only-child) {
+    display: none;
+  }
+}
 /* Pill-shaped actions bar triggers above the composer (subagents, elevated admin,
    and private/share) — unified 28px height, uniform 15px icons, Maui raised surface. */
 [data-main-foot] [data-subagents-bar] [data-subagents-summary],
