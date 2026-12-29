@@ -145,11 +145,6 @@
     padding-block: 4px;
   }
 
-  /* Tighter composer spacing while the on-screen keyboard is up so more chat stays visible. */
-  [data-composer][data-keyboard-up]:has([data-composer-field]:focus-within) [data-composer-field] {
-    row-gap: 10px;
-  }
-
   /* Avoid jarring full-viewport focus border around mobile drawers/sheets opened by tap.
      Interactive controls inside keep full :focus-visible rings. */
   :is([role="dialog"], [data-coding-sidebar]):focus:not(:focus-visible) {
@@ -163,6 +158,16 @@
   :root[data-tk-maui-vv-kb] [data-frame]:has([data-main-foot]) {
     /* Elanor's viewport minimum otherwise wins over the visual viewport. */
     min-block-size: 0;
+  }
+  /* A chat mounted with the keyboard already open has no taller baseline
+     for the transcript's data-keyboard-up detector. The visual viewport
+     already excludes the home indicator; don't reserve it or the footer. */
+  :root[data-tk-maui-vv-kb] [data-coding-app="phone"] [data-main-foot] {
+    padding-block-end: 0;
+    &:has([data-composer-field]:focus-within) {
+      & [data-composer-footer],
+      & [data-coding-here-share]:has([data-coding-here-glyph=share]:only-child) { display: none; }
+    }
   }
   [data-coding-app="phone"] {
     --maui-dock-gap: var(--semantic-dimension-space-padding-x-large, 16px);
@@ -185,24 +190,45 @@
     & [data-main-foot] > [data-composer] {
       padding-block: var(--maui-dock-gap);
     }
+    /* Both nested hosted scrollers clip the outer stroke at their left edge.
+       Give it paint room without moving the column or changing its width. */
+    & [data-coding-hosted-view]:has([data-main-foot]),
+    & [data-coding-hosted]:has([data-main-foot]) {
+      padding-inline-start: 4px;
+      margin-inline-start: -4px;
+    }
     & [data-main-foot] [data-composer-field] {
       flex-flow: row wrap;
-      align-items: center;
+      align-items: flex-end;
       gap: 2px;
       padding: 5px;
       border-radius: 24px;
-      /* Flatten the controls so Attach precedes the growing editor. */
-      & > :has([data-composer-attach], [data-composer-send], [data-composer-stop]) {
-        display: contents;
+      /* Let intrinsic line width move the controls as one unit. No measuring
+         or swapping editors as a draft wraps, shrinks or is restored. */
+      & > :has([data-composer-attach]) {
+        flex: none;
+        margin-inline-start: auto;
+        gap: 6px;
       }
-      & [data-composer-attach] { order: -1; margin: 0; }
+      & [data-composer-attach] { margin: 0; }
       & > [role="presentation"] {
         max-block-size: max(3lh, calc(var(--tk-maui-vvh, 100dvh) / 3));
-        flex: 1;
+        flex: 1 1 max-content;
         min-inline-size: 0;
         margin: 0;
       }
-      & [data-message] { padding-block: 6px; }
+      /* Leave space for the preview strip, even with an expanded action bar. */
+      &:has([data-maui-attachments="draft"]) > [role="presentation"] {
+        max-block-size: clamp(2lh, calc((var(--tk-maui-vvh, 100dvh) - var(--safe-area-inset-top, 0px)) / 2 - 150px), 10lh);
+      }
+      &:has([data-maui-line-break]) > [role="presentation"] { flex-basis: 100%; }
+      & [data-message] {
+        --maui-text-inset: 7px;
+        padding-block: var(--maui-text-inset);
+        padding-inline: 10px;
+        text-align: start;
+      }
+      & [data-message][data-empty]:not([data-composing])::before { inset-inline: 10px; }
       & > [data-maui-attachments="draft"] {
         order: -2;
         flex-basis: 100%;

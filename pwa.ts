@@ -176,6 +176,9 @@ export function watchPwa(): () => void {
   }
 
   if (vv) {
+    scheduleKeyboardUpdate();
+    window.addEventListener("pageshow", scheduleKeyboardUpdate, { signal });
+    window.addEventListener("resize", scheduleKeyboardUpdate, { signal });
     vv.addEventListener("resize", scheduleKeyboardUpdate, { signal });
     vv.addEventListener("scroll", scheduleKeyboardUpdate, { signal });
     window.addEventListener("orientationchange", scheduleKeyboardUpdate, { signal });

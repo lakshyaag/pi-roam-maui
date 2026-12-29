@@ -77,6 +77,11 @@ function Names({ report, query }: TextSourceProps) {
 
 function Tray({ where }: ComposerButtonProps) {
   const actions = Composer.useActions<Part>();
+  // Intrinsic width handles soft wraps. Explicit breaks can have two short
+  // lines that would otherwise still share a row with the phone controls.
+  const multiline = Composer.useValue<Part, boolean>((value) =>
+    value.some((part) => typeof part === "string" && part.includes("\n"))
+  );
   const marker = useRef<HTMLSpanElement>(null);
   const [field, setField] = useState<HTMLElement | null>(null);
   const all = usePhotos();
@@ -148,7 +153,7 @@ function Tray({ where }: ComposerButtonProps) {
   }
   return (
     <>
-      <span hidden ref={marker} />
+      <span hidden ref={marker} data-maui-line-break={multiline ? "" : undefined} />
       {field &&
         all.length > 0 &&
         createPortal(
