@@ -29,11 +29,11 @@ Or in Pi Roam: **Settings → Plugins → Add plugin** → `git:github.com/tanis
 
 ### Working & Shimmer
 
-<img src="screenshots/working-live.gif" width="181" alt="Live working indicator and shimmer">
+<img src="screenshots/working-live.gif" width="125" alt="Live working indicator and shimmer">
 
 ### Message Send
 
-<img src="screenshots/send-live.gif" width="870" alt="Sending a message in Pi Roam">
+<img src="screenshots/send-live.gif" width="799" alt="Sending a message in Pi Roam">
 
 ## Details
 
