@@ -237,3 +237,19 @@
     }
   }
 }
+
+/* Installed phone app only. A hosted chat already sits inside the app's
+   gutter; the full-width session transcript needs the same inset as its dock.
+   Keep the space on the column so cards, media and bubbles share keylines. */
+@media (pointer: coarse) and (max-width: 47.999rem) {
+  :root[data-tk-maui-standalone] [data-coding-app="phone"] {
+    & [data-transcript-scroller] > [data-selectable] {
+      --transcript-column-padding: var(--maui-dock-gap);
+      padding-left: calc(var(--maui-dock-gap) + var(--safe-area-inset-left, 0px));
+      padding-right: calc(var(--maui-dock-gap) + var(--safe-area-inset-right, 0px));
+    }
+    & [data-coding-hosted] [data-chief-list] > * > * {
+      --transcript-column-padding: 0px;
+    }
+  }
+}

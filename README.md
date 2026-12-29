@@ -62,6 +62,6 @@ Or in Pi Roam: **Settings → Plugins → Add plugin** → `git:github.com/tanis
 
 ## Phone composer
 
-Mobile WebKit preview of a wrapped draft (simulated keyboard viewport).
+Installed phone layout in WebKit (simulated keyboard viewport). Messages and the wrapped draft share 16px gutters.
 
 <img src="screenshots/phone-composer.png" width="402" alt="Left-aligned phone draft with attachment and send buttons at bottom right">
