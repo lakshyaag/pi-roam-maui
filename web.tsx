@@ -3,6 +3,7 @@ import { attachments } from "./attachments.tsx";
 import { media } from "./media.tsx";
 import { thoughtPreview } from "./thought-preview.tsx";
 import "./dock.module.css";
+import { watchDockEnd } from "./dock-end.ts";
 import { groupRuns } from "./runs.ts";
 import "./runs.module.css";
 import { watchThinking } from "./thinking.ts";
@@ -42,12 +43,13 @@ export default defineFacet((host, self) => {
   thoughtPreview(self);
   contribute(host, maui.id("glyphs"), (self) => {
     self.onLive(async (ctx) => {
+      const stopDockEnd = watchDockEnd();
       const stopSessions = watchSessionMotion();
       const stopLinks = watchLinkPreview();
       const stopTooltips = watchTooltips();
       const stopActivity = watchActivity();
       const remove = installIcons(); const stopQueue = watchQueue(); const stopThinking = watchThinking(); const stopGroups = groupRuns(); const stopSend = watchSendMotion(); const stopToast = watchCopyLinkToast();
-      try { await untilAborted(ctx); } finally { stopTooltips(); stopActivity(); stopLinks(); stopSessions(); stopToast(); stopSend(); stopGroups(); stopThinking(); stopQueue(); remove(); }
+      try { await untilAborted(ctx); } finally { stopDockEnd(); stopTooltips(); stopActivity(); stopLinks(); stopSessions(); stopToast(); stopSend(); stopGroups(); stopThinking(); stopQueue(); remove(); }
     });
   });
   contribute(host, maui.id("fonts"), (self) => {

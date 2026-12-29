@@ -1,5 +1,5 @@
 /* Sit the scroll-to-end button inside the actions bar row above the composer,
-   aligned to the composer's leading edge and above the dock fade. */
+   aligned to the composer's trailing edge and above the dock fade. */
 [data-transcript] :has(> [data-transcript-to-end]) {
   z-index: 4;
   box-sizing: border-box;
@@ -21,14 +21,16 @@
   }
 }
 [data-transcript-to-end] {
-  align-self: flex-start;
+  align-self: flex-end;
   margin-inline: 0;
 }
-/* When the scroll button is shown alongside a subagents pill, keep them side by side. */
-[data-transcript]:has([data-transcript-to-end][data-shown]) + [data-main-foot] [data-subagents-bar] {
-  padding-inline-start: 34px;
+[data-attach-drop]:has([data-maui-to-end]) [data-transcript-to-end] { display: none; }
+[data-subagents-bar] > [data-maui-to-end] {
+  margin-inline-start: auto;
+  flex: none;
 }
-/* Circular raised surface matching the actions bar height. */
+[data-subagents-bar]:has([data-maui-to-end]) > [data-subagents-summary] { min-inline-size: 0; }
+[data-subagents-bar] > button[data-maui-to-end][data-icon-button][data-hierarchy=secondary][data-density=default],
 [data-transcript-to-end] > button[data-icon-button][data-hierarchy=secondary][data-density=default] {
   inline-size: 28px;
   block-size: 28px;

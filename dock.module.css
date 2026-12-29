@@ -19,6 +19,9 @@
     var(--semantic-dimension-space-padding-xxx-large, 40px)
   );
 }
+[data-main-foot]:has([data-subagents-bar])::before {
+  mask-image: linear-gradient(transparent, #000 48%);
+}
 [data-main-foot] > :has([data-coding-here], [data-subagents-bar])::before {
   content: none;
 }
@@ -33,6 +36,8 @@
 /* Keep the drag-and-drop scrim above the entire session pane (fade, actions bar, composer). */
 [data-attach-drop-scrim] {
   z-index: 50 !important;
+  --semantic-color-border-information: var(--maui-accent9);
+  --semantic-color-background-fill-secondary-information: color-mix(in srgb, var(--maui-accent9) 12%, var(--maui-bg-panel));
 }
 :has(> [data-attach-drop-scrim][data-shown]) [data-main-foot]::before {
   opacity: 0;

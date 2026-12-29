@@ -1,4 +1,6 @@
-# Maui for Pi Roam (`tk.maui`)
+# Maui
+
+Maui styles Pi Roam’s chat, sidebar and controls. The scroll-to-bottom button sits at the right end of the Subagents bar when you scroll up.
 
 ## Install
 

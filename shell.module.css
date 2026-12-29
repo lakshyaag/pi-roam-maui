@@ -1,18 +1,18 @@
 /* Maui Sidebar, navigationItem and AI Chat. Panel is distinct from a raised element. */
 :root:root {
   --maui-bg-panel: #fff;
-  --maui-rail-active: rgba(18, 165, 148, 0.09);
+  --maui-rail-active: color-mix(in srgb, var(--maui-accent9) 9%, transparent);
   --maui-accent12: #0d3d38;
 }
 :root:root[data-color-scheme=dark] {
   --maui-bg-panel: #191919;
-  --maui-rail-active: rgba(110, 86, 207, 0.16);
+  --maui-rail-active: color-mix(in srgb, var(--maui-accent9) 16%, transparent);
   --maui-accent12: #e2ddfe;
 }
 @media (prefers-color-scheme:dark) {
   :root:root:not([data-color-scheme]) {
     --maui-bg-panel: #191919;
-    --maui-rail-active: rgba(110, 86, 207, 0.16);
+    --maui-rail-active: color-mix(in srgb, var(--maui-accent9) 16%, transparent);
     --maui-accent12: #e2ddfe;
   }
 }
@@ -75,7 +75,11 @@
   }
 }
 /* Keep the mark's slot fixed so the time and hover actions don't shift. */
-[data-session-mark=unread] > span { inline-size: .375rem; block-size: .375rem; }
+[data-session-mark=unread] > span {
+  inline-size: .375rem;
+  block-size: .375rem;
+  background-color: var(--maui-accent9);
+}
 /* Prevent badges and icons in session title rows from squishing when titles truncate. */
 [data-coding-rail] [class*="_rail_line"] :is(svg, [data-coding-access], [data-session-mark], [class*="_rail_end"]) {
   flex-shrink: 0;
