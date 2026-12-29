@@ -27,13 +27,13 @@ Or in Pi Roam: **Settings → Plugins → Add plugin** → `git:github.com/tanis
 
 ## Animations
 
-### Thinking & Shimmer Indicator
+### Working & Shimmer
 
-![Thinking and shimmer animation](screenshots/thinking-indicator.gif)
+<img src="screenshots/working-live.gif" width="181" alt="Live working indicator and shimmer">
 
 ### Message Send
 
-![Message send motion](screenshots/send-motion.gif)
+<img src="screenshots/send-live.gif" width="870" alt="Sending a message in Pi Roam">
 
 ## Details
 
