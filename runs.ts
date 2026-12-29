@@ -1,3 +1,5 @@
+import { watchHistory } from "./history.ts";
+
 // Group only consecutive settled activity summaries. Keep Pi's original buttons
 // mounted so every run still opens its own Steps view, with the correct target.
 const activity = '[data-transcript-activity]';
@@ -129,6 +131,7 @@ function watchTail(signal: AbortSignal) {
 }
 export function groupRuns() {
   const lifetime = new AbortController();
+  const historyChange = watchHistory(lifetime.signal);
   const tailChange = watchTail(lifetime.signal);
   // A second batch can arrive before the first roll settles. Elanor then
   // clears its inline transition to catch up. Keep only an already rolling
@@ -195,7 +198,10 @@ export function groupRuns() {
     for (const [view, before] of ends) preserveEnd(view, before, lifetime.signal);
   }
   const observer = new MutationObserver(records => {
-    for (const record of records) tailChange(record);
+    for (const record of records) {
+      historyChange?.(record);
+      tailChange(record);
+    }
     for (const r of records) {
       if (r.type === 'attributes') {
         if (r.attributeName === 'style' || r.attributeName === 'data-maui-preview') continue;
