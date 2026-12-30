@@ -19,4 +19,4 @@ jobs:
       - run: node tools/semvariant/cli.mjs check
       - run: npm install --no-save --no-audit --no-fund @earendil-works/pi-roam@1.12.0
       - run: google-chrome --version
-      - run: node --import @earendil-works/pi-roam/v1/testing/register --test --test-force-exit --test-timeout=120000 test/*.spec.ts
+      - run: node --import @earendil-works/pi-roam/v1/testing/register --test --test-force-exit --test-timeout=35000 test/*.spec.ts

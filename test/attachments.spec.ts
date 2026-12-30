@@ -13,6 +13,11 @@ test('removing a draft image preserves the caption', async t => {
   }, ctx)
   t.after(() => page.close(ctx))
   const { browser: b, server } = page
+  const diagnosis = setTimeout(async () => {
+    console.log(await b.evaluate(`({text: document.body.innerText.slice(0,500), editors: [...document.querySelectorAll('[contenteditable=true]')].map(e=>e.innerText), actions:[...document.querySelectorAll('button[aria-label]')].map(e=>e.ariaLabel).slice(-15)})`))
+    console.log(b.errors,server.errors)
+  },15000)
+  t.after(() => clearTimeout(diagnosis))
   const pi = await server.host.root(async root => {
     const things = await root.get(Things, {})
     const workspace = await things.pi({}, root)
