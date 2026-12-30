@@ -1,0 +1,22 @@
+name: Product regressions
+on:
+  pull_request:
+  push:
+    branches: [main, product-contracts]
+permissions:
+  contents: read
+jobs:
+  product:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26.15.1
+      - run: node tools/semvariant/cli.mjs check
+      - run: npm install --no-save --no-audit --no-fund @earendil-works/pi-roam@1.12.0
+      - run: google-chrome --version
+      - run: node --import @earendil-works/pi-roam/v1/testing/register --test --test-force-exit --test-timeout=120000 test/*.spec.ts
