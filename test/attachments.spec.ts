@@ -17,7 +17,7 @@ test('removing a draft image preserves the caption', async t => {
     const things = await root.get(Things, {})
     const workspace = await things.pi({}, root)
     await makeWorkspace(things, SessionWorkspace, {
-      workspace, name: 'Field notes', input: {}, by: page.as,
+      workspace, name: 'Field notes', input: {}, by: { kind: 'person', person: page.as.person },
     }, root)
     return workspace
   }, ctx)
