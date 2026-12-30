@@ -10,8 +10,8 @@
     "maui",
     "theme"
   ],
-  "repository": "github:tanishqkancharla/pi-roam-maui",
-  "homepage": "https://github.com/tanishqkancharla/pi-roam-maui",
+  "repository": "github:lakshyaag/pi-roam-maui",
+  "homepage": "https://github.com/lakshyaag/pi-roam-maui",
   "peerDependencies": {
     "@earendil-works/pi-roam": "^1.10.0"
   }
