@@ -24,13 +24,20 @@ export function watchTooltips() {
   }
   function show(el: HTMLElement) {
     if (!el.isConnected || owner !== el) return hide();
-    const text = el.dataset.mauiTip || el.dataset.mauiOriginalTitle;
+    // Measure on demand: resizing the sidebar or zooming can change truncation.
+    const label = el.matches("[data-coding-row]")
+      ? el.querySelector<HTMLElement>("[data-coding-row-name]") : null;
+    const clipped = label && label.scrollWidth > label.clientWidth;
+    const text = el.dataset.mauiTip || el.dataset.mauiOriginalTitle || (clipped && label.textContent);
     if (!text || el.closest("[data-base-ui-tooltip-trigger]")) return hide();
     tip.textContent = text;
     (el.closest("dialog[open]") ?? document.body).append(tip);
-    const ids = new Set((el.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean));
-    ids.add(tip.id);
-    el.setAttribute("aria-describedby", [...ids].join(" "));
+    // The full session name is already the link's accessible name.
+    if (!label || text !== label.textContent) {
+      const ids = new Set((el.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean));
+      ids.add(tip.id);
+      el.setAttribute("aria-describedby", [...ids].join(" "));
+    }
     const box = el.getBoundingClientRect();
     const x = box.left + (box.width - tip.offsetWidth) / 2;
     const y = box.top - tip.offsetHeight - 6;
@@ -50,7 +57,7 @@ export function watchTooltips() {
     if (event.type === "focusin" && touchOnlyMedia.matches && !lastInputWasKeyboard) return;
     const el =
       event.target instanceof Element
-        ? event.target.closest<HTMLElement>("[data-maui-tip],[data-maui-original-title]")
+        ? event.target.closest<HTMLElement>("[data-maui-tip],[data-maui-original-title],[data-coding-rail] [data-coding-row]")
         : null;
     if (el === owner) return;
     hide();

@@ -13,11 +13,12 @@ test('desktop text is readable and follows Pi zoom', async t => {
   }, ctx)
   t.after(() => page.close(ctx))
   const { browser: b, server } = page
+  const title = 'Update the plugin configuration and test the new sidebar'
   const pi = await server.host.root(async root => {
     const things = await root.get(Things, {})
     const workspace = await things.pi({}, root)
     await makeWorkspace(things, SessionWorkspace, {
-      workspace, name: 'Field notes', input: {}, by: { kind: 'person', person: page.as.person },
+      workspace, name: title, input: {}, by: { kind: 'person', person: page.as.person },
     }, root)
     return workspace
   }, ctx)
@@ -31,8 +32,33 @@ test('desktop text is readable and follows Pi zoom', async t => {
     return [size('${editor}'), size('[data-coding-rail] [data-coding-row-name]')]
   })()`)
   assert.deepEqual(await measure(), [19, 16])
+  const rail = await b.evaluate(`(() => {
+    const sidebar = document.querySelector('[data-coding-sidebar]')
+    const row = sidebar.querySelector('[data-coding-row][aria-current=page]').parentElement
+    const bounds = sidebar.getBoundingClientRect()
+    const item = row.getBoundingClientRect()
+    return {
+      inset: bounds.left - sidebar.parentElement.getBoundingClientRect().left,
+      corners: [sidebar, row].map(el => getComputedStyle(el).borderTopLeftRadius),
+      shadow: getComputedStyle(sidebar).boxShadow,
+      fullWidth: Math.abs(item.width - sidebar.clientWidth) <= 1,
+      marked: getComputedStyle(row).boxShadow.includes('inset'),
+    }
+  })()`)
+  assert.deepEqual(rail, {
+    inset: 0, corners: ['0px', '0px'], shadow: 'none', fullWidth: true, marked: true,
+  })
   await b.evaluate("document.documentElement.style.setProperty('font-size', '20px', 'important')")
   assert.deepEqual(await measure(), [23.75, 20])
+  // Enter keyboard modality after the pointer click. Programmatic focus alone
+  // doesn't activate Chromium's :focus-visible or the keyboard tooltip.
+  await b.escape()
+  await b.evaluate(`document.querySelector('[data-coding-row][aria-current=page]').focus()`)
+  assert.equal(await b.evaluate(`!!document.querySelector('[data-coding-row]:focus-visible')`), true)
+  await b.wait(`!!document.querySelector('[data-maui-tip-popup]')`)
+  assert.equal(await b.text('[data-maui-tip-popup]'), title)
+  await b.escape()
+  await b.wait(`!document.querySelector('[data-maui-tip-popup]')`)
   assert.deepEqual(b.errors, [])
   assert.deepEqual(server.errors, [])
 })
