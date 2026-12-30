@@ -1,6 +1,6 @@
 {
   "name": "pi-roam-maui",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Maui visual theme, typography, icons, and UI polish for Pi Roam. Follows Appearance and device scale.",
   "type": "module",
   "license": "MIT",

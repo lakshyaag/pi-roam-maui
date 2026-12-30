@@ -48,6 +48,17 @@ test('desktop text is readable and follows Pi zoom', async t => {
   assert.deepEqual(rail, {
     inset: 0, corners: ['0px', '0px'], shadow: 'none', fullWidth: true, marked: true,
   })
+  // Check the rendered accent, not just the declared theme tokens.
+  for (const [scheme, edge] of [['light', 'rgb(0, 133, 122)'], ['dark', 'rgb(47, 226, 197)']]) {
+    const accent = await b.evaluate(`(() => {
+      document.documentElement.dataset.colorScheme = '${scheme}'
+      const row = document.querySelector('[data-coding-row][aria-current=page]').parentElement
+      const composer = document.querySelector('[data-composer-field]')
+      return [getComputedStyle(composer).borderTopColor, getComputedStyle(row).boxShadow]
+    })()`)
+    assert.equal(accent[0], edge)
+    assert.ok(accent[1].includes(edge))
+  }
   await b.evaluate("document.documentElement.style.setProperty('font-size', '20px', 'important')")
   assert.deepEqual(await measure(), [23.75, 20])
   // Enter keyboard modality after the pointer click. Programmatic focus alone

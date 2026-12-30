@@ -2,18 +2,18 @@
 
 Maui styles Pi Roam’s chat, sidebar and controls. The scroll-to-bottom button sits at the right end of the Subagents bar when you scroll up.
 
-This fork's `readability` branch adds larger, zoomable type, more contrast and Raycast-inspired controls. At standard desktop scale, chat and draft text are 19px, sidebar labels 16px and compact controls 15px. It follows Pi Roam’s light/dark setting. The screenshots below show upstream Maui for reference.
+This fork’s `main` branch adds a bold teal accent, larger, zoomable type, more contrast and Raycast-inspired controls. At standard desktop scale, chat and draft text are 19px, sidebar labels 16px and compact controls 15px. It follows Pi Roam’s light/dark setting. The screenshots below show upstream Maui for reference.
 
 ## Install
 
 If you already have upstream Maui, remove its source first: both use the same plugin ID.
 
 ```sh
-pi-roam plugin install git:github.com/lakshyaag/pi-roam-maui@readability
+pi-roam plugin install git:github.com/lakshyaag/pi-roam-maui
 pi-roam apply
 ```
 
-Or in Pi Roam: **Settings → Plugins → Add plugin** → `git:github.com/lakshyaag/pi-roam-maui@readability`.
+Or in Pi Roam: **Settings → Plugins → Add plugin** → `git:github.com/lakshyaag/pi-roam-maui`.
 
 ---
 

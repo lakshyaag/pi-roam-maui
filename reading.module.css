@@ -69,14 +69,17 @@
     --maui-gray6: light-dark(#d6dae4, #43454f);
     --maui-gray3: light-dark(#eceef5, #34363d);
     --maui-gray2: light-dark(#f6f6f5, #191a1e);
-    --maui-accent9: light-dark(#c12c42, #cb3349);
-    --maui-accent10: light-dark(#ac1f34, #b9273d);
-    --maui-accent11: light-dark(#ab2036, #ff9ba5);
-    --maui-accent12: light-dark(#701a27, #ffdae0);
+    /* Deep fills keep white labels legible; brighter strokes mark focus
+       and selection without turning the whole sidebar into an accent. */
+    --maui-accent9: light-dark(#00766f, #007d76);
+    --maui-accent10: light-dark(#00645e, #006b65);
+    --maui-accent11: light-dark(#006d66, #43e6cc);
+    --maui-accent12: light-dark(#00443f, #c2fff4);
+    --maui-teal-edge: light-dark(#00857a, #2fe2c5);
     --maui-border: light-dark(#2026401c, #ffffff1c);
     --maui-outline: light-dark(#20264036, #ffffff33);
     --maui-hover: light-dark(#25294410, #ffffff13);
-    --maui-rail-active: light-dark(#e8e8e7, #303136);
+    --maui-rail-active: light-dark(#def1ed, #193834);
     --maui-code-keyword: light-dark(#7036aa, #d9abff);
     --maui-code-function: light-dark(#324cb5, #a4c5ff);
     --maui-code-string: light-dark(#006852, #80e6bf);
@@ -86,9 +89,9 @@
     --maui-code-punctuation: var(--maui-gray11);
     --maui-code-variable: var(--maui-gray12);
     --maui-shadow-subtle: 0 0 0 1px var(--maui-border),0 2px 5px #1012230a;
-    --semantic-color-text-link: light-dark(#334fbd, #a4c5ff);
+    --semantic-color-text-link: var(--maui-accent11);
     --semantic-color-icon-link: var(--semantic-color-text-link);
-    --semantic-color-focus-ring: light-dark(#3557c2, #a4c5ff);
+    --semantic-color-focus-ring: var(--maui-teal-edge);
     --semantic-color-focus-halo: color-mix(in srgb,var(--semantic-color-focus-ring) 18%, transparent);
     --semantic-color-background-fill-primary-active: var(--maui-accent10);
     --semantic-color-background-fill-selected-active: var(--maui-accent10);
@@ -103,7 +106,7 @@
   }
   :root [data-coding-rail] [class*="_rail_line"]:has(> [aria-current=page]) {
     background: var(--maui-rail-active);
-    box-shadow: inset 2px 0 var(--maui-accent11);
+    box-shadow: inset 3px 0 var(--maui-teal-edge);
     border-radius: 0;
   }
   :root [data-coding-rail] [data-coding-item] [data-coding-row][aria-current=page] [data-coding-row-name] {
@@ -129,7 +132,7 @@
     opacity: 1;
   }
   :root [data-transcript-user]:not([data-pending]) > [class*="message-module_bubble__"] {
-    background: light-dark(#eff1f8,#30323c);
+    background: light-dark(#eaf5f3, #243835);
     box-shadow: inset 0 0 0 1px var(--maui-border);
   }
   :root [class*="markdown-module_root"] :not(pre) > code { color: light-dark(#573394,#dbc1ff); }
