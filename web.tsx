@@ -27,6 +27,7 @@ import "./surfaces.module.css";
 import "./activity.module.css";
 import { watchActivity } from "./activity.ts";
 import "./mobile-pwa.module.css";
+import "./reading.module.css";
 
 function installIcons() {
   const root = document.documentElement.style;

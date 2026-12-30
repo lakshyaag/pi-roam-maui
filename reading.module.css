@@ -1,0 +1,132 @@
+/* Raycast-inspired reading layout. Keep Pi's text zoom available. */
+@media (pointer: fine) {
+  :root:root:root:root {
+    --maui-xs: .9375rem;
+    --maui-xs-line: 1.3125rem;
+    --maui-font-size-sm: 1rem;
+    --maui-line-height-sm: 1.4375rem;
+    --maui-font-size-md: 1.0625rem;
+    --maui-line-height-md: 1.5625rem;
+    --maui-font-size-lg: 1.25rem;
+    --maui-line-height-lg: 1.8125rem;
+    --maui-font-size-xl: 1.5625rem;
+    --maui-line-height-xl: 2.0625rem;
+    --maui-font-size-2xl: 2rem;
+    --maui-line-height-2xl: 2.5rem;
+    --maui-control: max(32px, 2rem);
+    --maui-chevron: 17px;
+    --maui-composer-button: 32px;
+    --maui-composer-icon: 20px;
+    --maui-composer-stop-mark: 12px;
+    --maui-composer-inset: 11px;
+    --maui-message-radius: 16px;
+    --semantic-dimension-radius-small: 7px;
+    --semantic-dimension-radius-medium: 9px;
+    --semantic-dimension-radius-large: 12px;
+  }
+  :root [data-coding-rail] {
+    --maui-row-action: max(30px, 1.875rem);
+    --maui-row-inset: 5px;
+    padding-block: 10px;
+  }
+  :root [data-coding-rail] :is([data-coding-rail-actions],[data-coding-item],[data-coding-pinned-item]) {
+    --semantic-dimension-size-icon: 20px;
+  }
+  :root [data-coding-rail] [data-coding-row-name] { font-size: 1rem; }
+  :root [data-coding-rail] [data-coding-rail-actions] { gap: 4px; }
+  :root [data-coding-rail-actions] :is([data-coding-new],button[data-icon-start]) { font-weight: 550; }
+  :root [data-coding-session] { --semantic-dimension-size-max-width-content-medium: 56rem; }
+  :root [data-transcript-scroller], :root [data-composer-field] {
+    --semantic-typography-prose-primary-font-size: 1.1875rem;
+    --semantic-typography-prose-primary-line-height: 1.875rem;
+  }
+  :root [data-transcript-scroller] :is([class*="markdown-module_root"], [class*="message-module_text__"]),
+  :root [data-composer-field] :is([class*="composer-module_scroll__"],[data-message],[data-maui-draft]) {
+    font-size: 1.1875rem;
+    line-height: 1.875rem;
+  }
+  :root [data-composer-field] { row-gap: 16px; }
+  :root [data-main-foot] [data-composer-footer] { padding-block-start: 3px; }
+  :root [data-pane-tabs] [data-pane-tab] > [role=tab] { font-weight: 600; }
+  :root [class*="markdown-module_root"] h3 { font-size: 1.375rem; line-height: 1.875rem; }
+}
+@media (pointer: coarse) {
+  :root [data-transcript-scroller] {
+    --semantic-typography-prose-primary-font-size: 1.1875rem;
+    --semantic-typography-prose-primary-line-height: 1.8125rem;
+  }
+}
+@media not (forced-colors: active) {
+  :root:root:root:root {
+    --maui-bg-app: light-dark(#e9ebf1, #141417);
+    --maui-bg-panel: light-dark(#ffffff, #1d1e22);
+    --maui-bg-element: light-dark(#ffffff, #2a2b31);
+    --maui-gray12: light-dark(#191b23, #f6f6f8);
+    --maui-gray11: light-dark(#484e5e, #c4c7d1);
+    --maui-gray9: light-dark(#595f70, #a6aab8);
+    --maui-gray8: light-dark(#969eaf, #797e8d);
+    --maui-gray7: light-dark(#c4cad6, #585b68);
+    --maui-gray6: light-dark(#d6dae4, #43454f);
+    --maui-gray3: light-dark(#eceef5, #34363d);
+    --maui-gray2: light-dark(#f5f6f9, #232429);
+    --maui-accent9: light-dark(#c12c42, #cb3349);
+    --maui-accent10: light-dark(#ac1f34, #b9273d);
+    --maui-accent11: light-dark(#ab2036, #ff9ba5);
+    --maui-accent12: light-dark(#701a27, #ffdae0);
+    --maui-border: light-dark(#2026401c, #ffffff1c);
+    --maui-outline: light-dark(#20264036, #ffffff33);
+    --maui-hover: light-dark(#25294410, #ffffff13);
+    --maui-rail-active: light-dark(#dedfe9, #3b3c45);
+    --maui-code-keyword: light-dark(#7036aa, #d9abff);
+    --maui-code-function: light-dark(#324cb5, #a4c5ff);
+    --maui-code-string: light-dark(#006852, #80e6bf);
+    --maui-code-number: light-dark(#9e381b, #ffc296);
+    --maui-code-type: light-dark(#554190, #e1cbff);
+    --maui-code-comment: var(--maui-gray9);
+    --maui-code-punctuation: var(--maui-gray11);
+    --maui-code-variable: var(--maui-gray12);
+    --maui-shadow-subtle: 0 0 0 1px var(--maui-border),0 2px 5px #1012230a;
+    --semantic-color-text-link: light-dark(#334fbd, #a4c5ff);
+    --semantic-color-icon-link: var(--semantic-color-text-link);
+    --semantic-color-focus-ring: light-dark(#3557c2, #a4c5ff);
+    --semantic-color-focus-halo: color-mix(in srgb,var(--semantic-color-focus-ring) 18%, transparent);
+    --semantic-color-background-fill-primary-active: var(--maui-accent10);
+    --semantic-color-background-fill-selected-active: var(--maui-accent10);
+    --semantic-color-background-fill-primary-information-active: var(--maui-accent10);
+  }
+  :root [data-coding-sidebar]:not([data-collapsed]) {
+    background: var(--maui-gray2);
+    --semantic-color-background-canvas: var(--maui-gray2);
+  }
+  :root [data-coding-rail] [data-coding-item]:has([aria-current=page]) [class*="_rail_line"] {
+    background: var(--maui-rail-active);
+    box-shadow: inset 3px 0 var(--maui-accent11);
+    border-radius: 8px;
+  }
+  :root [data-coding-rail] [data-coding-item] [data-coding-row][aria-current=page] [data-coding-row-name] {
+    color: var(--maui-gray12);
+    font-weight: 600;
+  }
+  :root [data-coding-rail-actions] [data-coding-new] svg { color: var(--maui-accent11); }
+  :root [data-composer-field] {
+    border-color: var(--maui-outline);
+    box-shadow: 0 2px 4px #10122308, 0 6px 18px -5px #10122322;
+  }
+  :root [data-composer-field]:focus-within {
+    border-color: var(--semantic-color-focus-ring);
+    box-shadow: 0 0 0 3px var(--semantic-color-focus-halo),0 6px 18px -5px #10122320;
+  }
+  :root [data-composer-field] [data-message][data-empty]:not([data-composing])::before {
+    color: var(--maui-gray9);
+    opacity: 1;
+  }
+  :root [data-transcript-user]:not([data-pending]) > [class*="message-module_bubble__"] {
+    background: light-dark(#eff1f8,#30323c);
+    box-shadow: inset 0 0 0 1px var(--maui-border);
+  }
+  :root [class*="markdown-module_root"] :not(pre) > code { color: light-dark(#573394,#dbc1ff); }
+  :root [data-pane-tabs] [data-pane-tab]:has([aria-selected=true]) {
+    background: var(--maui-bg-element);
+    box-shadow: var(--maui-shadow-subtle);
+  }
+}
